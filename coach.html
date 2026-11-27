@@ -36,7 +36,9 @@ p{margin:0}
 .top .brand{display:flex;align-items:center;gap:14px;color:#fff;text-decoration:none}
 .top .brand svg{height:36px;width:auto}
 .top .brand span{font:800 22px/1 var(--display);color:#9FB0D0;padding-left:14px;border-left:1px solid rgba(255,255,255,.25)}
-.top a.site{color:#fff;font-weight:600;font-size:15px}
+.top a.site{color:#fff;font-weight:600;font-size:15px;white-space:nowrap}
+.top .brand span{white-space:nowrap}
+@media (max-width:480px){.top .brand svg{height:28px}.top .brand span{font-size:18px;padding-left:10px}.top .brand{gap:10px}.stats{gap:18px}.stats b{font-size:26px}}
 
 .head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px;padding:32px 0 20px}
 .head h1{font-size:clamp(40px,5vw,60px)}

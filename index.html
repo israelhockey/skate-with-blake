@@ -99,8 +99,17 @@ p{margin:0}
 @media (max-width:900px){
   .hero{display:block;min-height:0}
   .hero-photo{position:relative;width:100%;aspect-ratio:5/4}
-  .hero-photo img{object-position:65% 40%}
+  .hero-photo img{object-position:60% 0%}
   .hero-copy{max-width:none;padding:32px 0 56px}
+}
+@media (max-width:600px){
+  .hero-photo{aspect-ratio:5/4}
+  .hero-photo img{object-position:60% 0%}
+  .hero h1{font-size:68px}
+  .hero-copy{padding:22px 0 48px}
+  .hero .lede{margin-top:16px;font-size:17px}
+  .hero-actions{margin-top:22px}
+  .hero-cred{margin-top:28px}
 }
 
 /* Sections */
@@ -159,17 +168,19 @@ p{margin:0}
 .cert{display:flex;align-items:center;gap:10px;margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,.16);font-weight:600;color:#fff}
 .cert svg{width:22px;height:22px;fill:var(--red);flex:none}
 @media (max-width:1000px){
+  .coach-band{margin-top:120px}
   .coach{grid-template-columns:1fr;gap:0}
-  .coach-art{min-height:0;height:380px}
-  .coach-art img{right:auto;left:50%;transform:translateX(-50%);height:calc(100% + 100px)}
-  .seven{left:50%;transform:translateX(-50%);bottom:auto;top:-.12em;font-size:520px}
-  .coach-copy{padding:28px 0 56px}
+  /* image back in normal flow on small screens: sized to fit, head breaks out the top of the band */
+  .coach-art{min-height:0;height:auto;display:flex;justify-content:center}
+  .coach-art img{position:static;transform:none;width:min(86%,380px);height:auto;max-height:none;margin-top:-96px}
+  .seven{left:50%;transform:translateX(-50%);bottom:auto;top:18px;font-size:clamp(300px,80vw,420px);line-height:.72}
+  .coach-copy{padding:24px 0 52px}
   .career{grid-template-columns:1fr}
   .career::before{left:7px;right:auto;top:6px;bottom:6px;width:2px;height:auto}
   .career li{padding:0 0 20px 34px}
   .career li::before{top:3px}
 }
-@media (max-width:600px){.coach-band{margin:130px 8px 32px;border-radius:32px;overflow-x:clip}.coach-art{height:320px}.seven{font-size:440px}}
+@media (max-width:600px){.coach-band{margin:110px 8px 32px;border-radius:28px}.coach-art img{margin-top:-80px;width:min(90%,360px)}.coach-bio{font-size:17px}.book{padding:56px 0 64px}.book-shell{margin-top:28px}}
 
 /* Skills, compact */
 .skills{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:0 32px;border-top:2px solid var(--navy)}
@@ -337,9 +348,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 
 .mobile-cta{display:none}
 @media (max-width:700px){
-  .mobile-cta{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:30;box-shadow:0 8px 24px rgba(13,27,61,.35);transition:transform .25s,opacity .25s}
+  .mobile-cta{display:flex;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:30;box-shadow:0 8px 24px rgba(13,27,61,.35);transition:transform .25s,opacity .25s}
   .mobile-cta.hide{transform:translateY(120%);opacity:0;pointer-events:none}
   .nav .btn{display:none}
+  .site-foot{padding-bottom:104px}
 }
 .toast{visibility:hidden;white-space:nowrap;position:fixed;left:50%;bottom:24px;transform:translate(-50%,140%);background:var(--navy);color:#fff;padding:14px 22px;border-radius:999px;font-weight:600;z-index:60;transition:transform .3s}
 .toast.show{visibility:visible;transform:translate(-50%,0)}
@@ -981,7 +993,10 @@ $("#anotherBtn").addEventListener("click",()=>{
 
 /* Chrome */
 const head=$(".site-head"),cta=$("#mobileCta"),bookEl=$("#book");
-function onScroll(){head.classList.toggle("scrolled",scrollY>8);const r=bookEl.getBoundingClientRect();cta.classList.toggle("hide",scrollY<300||(r.top<innerHeight&&r.bottom>0))}
+const heroBtn=$(".hero-actions .btn-red");
+const inView=el=>{const r=el.getBoundingClientRect();return r.top<innerHeight-70&&r.bottom>0};
+function onScroll(){head.classList.toggle("scrolled",scrollY>8);cta.classList.toggle("hide",inView(heroBtn)||inView(bookEl))}
+addEventListener("resize",onScroll,{passive:true});
 addEventListener("scroll",onScroll,{passive:true});onScroll();
 
 hydrate();renderSummary();goTo(Math.min(S.step,S.maxStep)||1,{focus:false});
