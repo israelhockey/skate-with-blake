@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Coach board · Skate With Blake</title>
+<meta name="theme-color" content="#0D1B3D">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0D1B3D;--ice:#EEF3F6;--white:#fff;--blue:#2456C8;--blue-soft:#E3EBFA;--red:#D2202F;--red-dark:#B01A27;--paint:#C5D1DA;--muted:#4F5D78;--ok:#1D7A4D;--ok-soft:#E2F3EA;--warn:#9A5B00;--warn-soft:#FFF1D6;
+  --display:"Big Shoulders Display","Big Shoulders","Oswald","Arial Narrow",sans-serif;--body:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--ice);color:var(--navy);font:400 16px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:4px}
+h1,h2,h3{font-family:var(--display);font-weight:800;line-height:.95;margin:0}
+p{margin:0}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1280px;margin:0 auto;padding:0 20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid transparent;font:700 15px/1 var(--body);cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn-red{background:var(--red);color:#fff}.btn-red:hover{background:var(--red-dark)}
+.btn-line{background:#fff;color:var(--navy);border-color:var(--navy)}.btn-line:hover{background:var(--navy);color:#fff}
+.btn-sm{min-height:36px;padding:0 14px;font-size:14px}
+.btn-quiet{background:none;border:none;color:var(--muted);font:600 14px var(--body);cursor:pointer;padding:4px 6px}
+.btn-quiet:hover{color:var(--navy)}
+
+.top{background:var(--navy);color:#fff}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
+.top .brand{display:flex;align-items:center;gap:14px;color:#fff;text-decoration:none}
+.top .brand svg{height:36px;width:auto}
+.top .brand span{font:800 22px/1 var(--display);color:#9FB0D0;padding-left:14px;border-left:1px solid rgba(255,255,255,.25)}
+.top a.site{color:#fff;font-weight:600;font-size:15px}
+
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px;padding:32px 0 20px}
+.head h1{font-size:clamp(40px,5vw,60px)}
+.stats{display:flex;gap:28px;margin-top:12px;list-style:none;padding:0}
+.stats li{font-size:14px;color:var(--muted)}
+.stats b{display:block;font:800 30px/1 var(--display);color:var(--navy)}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.note{background:#fff;border:1px solid var(--paint);border-left:4px solid var(--blue);border-radius:8px;padding:12px 16px;font-size:14px;color:var(--muted);margin-bottom:18px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.note label{display:flex;gap:8px;align-items:center;font-weight:600;color:var(--navy);cursor:pointer}
+
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.seg{display:inline-flex;background:#fff;border:1px solid var(--paint);border-radius:999px;padding:3px}
+.seg button{border:none;background:none;padding:8px 16px;border-radius:999px;font:600 14px var(--body);color:var(--muted);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--navy);color:#fff}
+
+.board{display:grid;grid-template-columns:400px minmax(0,1fr);gap:22px;align-items:start;padding-bottom:60px}
+.col-h{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 12px}
+.col-h h2{font-size:30px}
+.col-h span{font-size:14px;color:var(--muted)}
+.tabs{display:none}
+@media (max-width:920px){
+  .board{grid-template-columns:1fr}
+  .tabs{display:flex;position:sticky;top:0;z-index:5;background:var(--ice);padding:8px 0 12px;margin-bottom:4px}
+  .tabs .seg{width:100%}.tabs .seg button{flex:1}
+  .board[data-tab="waiting"] .col-slots{display:none}
+  .board[data-tab="slots"] .col-waiting{display:none}
+}
+
+/* Request cards */
+.reqs{display:grid;gap:10px}
+.req{background:#fff;border:1px solid var(--paint);border-radius:12px;padding:14px 16px}
+.req.flag{border-left:4px solid var(--warn)}
+.req-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.req-name{font-weight:700;font-size:16px}
+.req-name small{font-weight:500;color:var(--muted)}
+.req-meta{font-size:14px;color:var(--muted);margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--ice);color:var(--navy);border:1px solid var(--paint)}
+.chip.adult{background:#E8ECF8;border-color:#C3CDEB}
+.chip.youth{background:#FDE8EA;border-color:#F3C3C8;color:#8E1520}
+.chip.level{background:var(--navy);color:#fff;border-color:var(--navy)}
+.chip.ok{background:var(--ok-soft);color:var(--ok);border-color:#B9E0CB}
+.chip.warn{background:var(--warn-soft);color:var(--warn);border-color:#F1D399}
+.req .why{font-size:13px;color:var(--warn);font-weight:600;margin-top:8px}
+.req details{margin-top:8px;font-size:14px}
+.req summary{cursor:pointer;color:var(--blue);font-weight:600}
+.req dl{margin:8px 0 0;display:grid;grid-template-columns:90px 1fr;gap:4px 10px}
+.req dt{color:var(--muted)}
+.req dd{margin:0}
+.assign{display:flex;gap:8px;margin-top:12px}
+.assign select{flex:1;min-width:0;min-height:38px;padding:6px 32px 6px 10px;border:1.5px solid #AEBCCB;border-radius:6px;font:500 14px var(--body);color:var(--navy);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%230D1B3D' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 10px center;appearance:none}
+.empty{background:#fff;border:1px dashed var(--paint);border-radius:12px;padding:22px;text-align:center;color:var(--muted);font-size:15px}
+
+/* Slots */
+.day-h{font:800 22px/1 var(--display);margin:20px 0 10px;display:flex;gap:10px;align-items:baseline}
+.day-h:first-child{margin-top:0}
+.day-h small{font:600 13px var(--body);color:var(--muted)}
+.slot{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;background:#fff;border:1px solid var(--paint);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.slot.open{background:transparent;border-style:dashed}
+.slot.taken{opacity:.55}
+.slot .t b{display:block;font:800 24px/1 var(--display)}
+.slot .t span{font-size:13px;color:var(--muted)}
+.slot.confirmed{border-color:var(--ok);box-shadow:inset 4px 0 0 var(--ok)}
+.lesson-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center}
+.lesson-h b{font-size:16px}
+.members{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.members li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;background:var(--ice);border-radius:8px;font-size:14px}
+.members li span small{color:var(--muted)}
+.members button{border:none;background:none;color:var(--muted);font-size:20px;line-height:1;cursor:pointer;padding:0 4px}
+.members button:hover{color:var(--red)}
+.lesson-f{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:12px}
+.cap{font-size:13px;color:var(--muted)}
+.open-line{font-size:14px;color:var(--muted);align-self:center}
+.open-line b{color:var(--navy)}
+.more{margin-top:6px}
+
+/* Dialog */
+dialog{border:none;border-radius:16px;padding:0;max-width:640px;width:calc(100% - 24px);box-shadow:0 20px 60px rgba(13,27,61,.35)}
+dialog::backdrop{background:rgba(13,27,61,.55)}
+.dlg-h{display:flex;justify-content:space-between;align-items:center;padding:20px 22px;border-bottom:1px solid var(--paint)}
+.dlg-h h3{font-size:30px}
+.dlg-b{padding:18px 22px 22px;max-height:70vh;overflow:auto}
+.msg{border:1px solid var(--paint);border-radius:12px;padding:14px;margin-bottom:12px}
+.msg-h{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:8px}
+.msg-h span{color:var(--muted)}
+.msg textarea{width:100%;min-height:130px;border:1px solid var(--paint);border-radius:8px;padding:10px;font:400 14px/1.5 var(--body);color:var(--navy);resize:vertical}
+.msg-a{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.toast{visibility:hidden;position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);background:var(--navy);color:#fff;padding:12px 20px;border-radius:999px;font-weight:600;z-index:60;transition:transform .3s;white-space:nowrap}
+.toast.show{visibility:visible;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="logo" viewBox="0 0 300 92"><path d="M118 66H4V4h292v62H182" fill="none" stroke="currentColor" stroke-width="4"/><text x="150" y="50" text-anchor="middle" fill="currentColor" font-family="Big Shoulders Display, Big Shoulders, Oswald, sans-serif" font-weight="900" font-size="40" textLength="270" lengthAdjust="spacingAndGlyphs">SKATE WITH BLAKE</text><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M133 54l26 26"/><path d="M167 54l-26 26"/></g></symbol></defs></svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="coach.html"><svg viewBox="0 0 300 92" aria-label="Skate With Blake"><use href="#logo"/></svg><span>Coach board</span></a>
+    <a class="site" href="./">View site</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="head">
+    <div>
+      <h1>Lesson requests</h1>
+      <ul class="stats" id="stats"></ul>
+    </div>
+    <div class="actions">
+      <button class="btn btn-red" id="autoBtn" type="button">Auto-group by level</button>
+      <button class="btn btn-line" id="resetBtn" type="button">Clear board</button>
+    </div>
+  </div>
+
+  <div class="note">
+    <span>Preview with sample requests. Real requests show up here once the backend is connected, and this page will need a login.</span>
+    <label><input type="checkbox" id="showSample" checked> Show sample requests</label>
+  </div>
+
+  <div class="filters">
+    <div class="seg" role="group" aria-label="Show players">
+      <button type="button" data-filter="all" aria-pressed="true">All</button>
+      <button type="button" data-filter="adult" aria-pressed="false">Adults</button>
+      <button type="button" data-filter="youth" aria-pressed="false">Youth</button>
+    </div>
+    <div class="seg" role="group" aria-label="Show ice times">
+      <button type="button" data-slots="useful" aria-pressed="true">Times with players</button>
+      <button type="button" data-slots="all" aria-pressed="false">All times</button>
+    </div>
+  </div>
+
+  <div class="tabs"><div class="seg" role="group" aria-label="View">
+    <button type="button" data-tab="waiting" aria-pressed="true">Waiting</button>
+    <button type="button" data-tab="slots" aria-pressed="false">Ice times</button>
+  </div></div>
+
+  <div class="board" id="board" data-tab="waiting">
+    <section class="col-waiting" aria-labelledby="wH">
+      <div class="col-h"><h2 id="wH">Waiting</h2><span id="wCount"></span></div>
+      <div class="reqs" id="waiting"></div>
+    </section>
+    <section class="col-slots" aria-labelledby="sH">
+      <div class="col-h"><h2 id="sH">Ice times</h2><span>One lesson per time</span></div>
+      <div id="slots"></div>
+    </section>
+  </div>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <div class="dlg-h"><h3 id="dlgTitle">Lesson confirmed</h3><button class="btn-quiet" id="dlgClose" type="button" aria-label="Close">Close</button></div>
+  <div class="dlg-b" id="dlgBody"></div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="data.js"></script>
+<script>
+const {CONFIG,LEVELS,SKILLS,TRACKS,fmtTime,fmtDay,slotLabel,esc}=SWB;
+const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("show"),1800)}
+const sessions=SWB.getSessions();
+const open=sessions.filter(s=>s.available);
+const lvl=id=>LEVELS.find(l=>l.id===id)||{short:"?",order:0,track:""};
+
+/* ---------- Sample requests (demo only) ---------- */
+function sample(){
+  const T=(...i)=>i.map(k=>open[k%open.length]).filter(Boolean).map(({id,date,start,end})=>({id,date,start,end}));
+  const mk=(id,first,last,track,format,groupType,level,times,o={})=>({id,demo:true,status:"pending",submittedAt:new Date().toISOString(),track,
+    lesson:{format,groupType,friendsCount:(o.friends||[]).length,openToMore:o.openToMore??null},
+    player:{first,last,age:o.age??null,level,travelAgeGroup:o.ta??null},
+    friends:o.friends||[],focus:{skills:o.skills||["skating"]},availability:{flexible:false,slots:times},
+    contact:{name:o.parent||`${first} ${last}`,email:`${(o.parent||first).split(" ")[0].toLowerCase()}@example.com`,phone:o.phone||`(817) 555-01${id.slice(1)}`,preferred:o.pref||"Text"},
+    payment:{method:o.pay||"Zelle"}});
+  return [
+    mk("D01","Tyler","Reed","youth","group","match","travel",T(4,5,9),{age:12,ta:"12U",parent:"Dana Reed",skills:["skating","shooting"]}),
+    mk("D02","Sam","Ortiz","youth","group","match","travel",T(4,9,10),{age:12,ta:"12U",parent:"Maria Ortiz",skills:["hands","shooting"]}),
+    mk("D03","Leo","Park","youth","group","match","travel",T(2,4),{age:11,ta:"12U",parent:"Jin Park",pref:"Email",pay:"Venmo"}),
+    mk("D04","Jack","Miller","youth","group","match","travel",T(9,4,11),{age:12,ta:"12U",parent:"Amy Miller",skills:["iq"]}),
+    mk("D05","Ava","Chen","youth","group","match","youth-rec",T(6,7),{age:9,parent:"Lisa Chen",skills:["skating"]}),
+    mk("D06","Mason","Brooks","youth","group","match","youth-rec",T(7,8),{age:10,parent:"Tom Brooks",skills:["hands"]}),
+    mk("D07","Ethan","Cole","youth","group","friends","travel",T(10,11),{age:13,ta:"14U",parent:"Rachel Cole",friends:[{name:"Noah Diaz",age:13,level:"travel"}],openToMore:false}),
+    mk("D08","Lily","Grant","youth","private",null,"hs",T(3,12),{age:15,parent:"Kim Grant",skills:["shooting","iq"]}),
+    mk("D09","Mike","Turner","adult","group","match","adult-e",T(0,1,13),{skills:["skating"]}),
+    mk("D10","Jason","Lee","adult","group","match","adult-e",T(1,13),{pay:"Venmo"}),
+    mk("D11","Rob","Hayes","adult","group","match","adult-e",T(1,14),{pref:"Email"}),
+    mk("D12","Carlos","Ruiz","adult","group","match","adult-d",T(1,15),{skills:["passing"]}),
+    mk("D13","Dave","Nolan","adult","private",null,"adult-c",T(0,15),{skills:["shooting"]}),
+    mk("D14","Kevin","Wu","adult","group","friends","adult-d",T(14,16),{friends:[{name:"Ben Ross",level:"adult-d"},{name:"Matt Kim",level:"adult-d"}],openToMore:true}),
+  ];
+}
+
+/* ---------- State ---------- */
+let showSample=SWB.load("swb-coach-sample",true);
+let filter="all", slotMode="useful";
+let board=SWB.load(CONFIG.boardKey,{lessons:{}});
+function requests(){
+  const live=SWB.load(CONFIG.requestsKey,[]);
+  return [...(showSample?sample():[]),...live];
+}
+let REQ=[];
+const byId=id=>REQ.find(r=>r.id===id);
+const save=()=>SWB.store(CONFIG.boardKey,board);
+const size=r=>1+(r.friends?.length||0);
+const lessonOf=reqId=>Object.entries(board.lessons).find(([,l])=>l.members.includes(reqId));
+const canMake=(r,slotId)=>r.availability?.slots?.some(s=>s.id===slotId);
+function lessonSize(l){return l.members.reduce((n,id)=>n+(byId(id)?size(byId(id)):0),0)}
+function lessonInfo(slotId){
+  const l=board.lessons[slotId]; if(!l)return null;
+  const ms=l.members.map(byId).filter(Boolean);
+  const players=ms.flatMap(r=>[{name:`${r.player.first} ${r.player.last}`,level:r.player.level},...(r.friends||[]).map(f=>({name:f.name,level:f.level||r.player.level}))]);
+  const orders=players.map(p=>lvl(p.level).order);
+  const spread=orders.length?Math.max(...orders)-Math.min(...orders):0;
+  const tracks=[...new Set(ms.map(r=>r.track))];
+  const priv=ms.some(r=>r.lesson.format==="private");
+  return {l,ms,players,spread,tracks,priv,count:players.length};
+}
+function prune(){ // drop members that no longer exist (e.g. samples hidden)
+  for(const [k,l] of Object.entries(board.lessons)){l.members=l.members.filter(id=>byId(id));if(!l.members.length)delete board.lessons[k]}
+}
+
+/* ---------- Auto-group ---------- */
+function autoGroup(){
+  const free=id=>open.some(s=>s.id===id)&&!board.lessons[id];
+  const waiting=REQ.filter(r=>!lessonOf(r.id)&&r.availability?.slots?.length);
+  const byConstraint=(a,b)=>a.availability.slots.length-b.availability.slots.length;
+  let placed=0;
+  const place=(r,slotId)=>{(board.lessons[slotId] ||= {members:[],status:"draft"}).members.push(r.id);placed++};
+  // 1. private lessons
+  waiting.filter(r=>r.lesson.format==="private").sort(byConstraint).forEach(r=>{const s=r.availability.slots.find(s=>free(s.id));if(s)place(r,s.id)});
+  // 2. friend groups
+  waiting.filter(r=>r.lesson.groupType==="friends").sort(byConstraint).forEach(r=>{const s=r.availability.slots.find(s=>free(s.id));if(s)place(r,s.id)});
+  // 3. match by track + level
+  const pool=()=>REQ.filter(r=>!lessonOf(r.id)&&r.lesson.groupType==="match"&&r.availability?.slots?.length);
+  const joinable=(slotId,r,exact)=>{const i=lessonInfo(slotId);if(!i||i.priv||i.l.status==="confirmed")return false;
+    const host=i.ms[0];if(host.track!==r.track)return false;
+    if(host.lesson.groupType==="friends"&&!host.lesson.openToMore)return false;
+    if(i.count+size(r)>CONFIG.groupMax)return false;
+    const d=Math.abs(lvl(i.players[0].level).order-lvl(r.player.level).order);return exact?d===0:d<=1};
+  for(let guard=0;guard<50;guard++){
+    let best=null;
+    const buckets={};pool().forEach(r=>(buckets[r.track+"|"+r.player.level] ||= []).push(r));
+    for(const list of Object.values(buckets)){
+      const slotIds=[...new Set(list.flatMap(r=>r.availability.slots.map(s=>s.id)))];
+      for(const sid of slotIds){
+        const existing=board.lessons[sid];
+        if(existing&&!joinable(sid,list[0],true))continue;
+        if(!existing&&!free(sid))continue;
+        const fits=list.filter(r=>canMake(r,sid)).sort(byConstraint);
+        const room=CONFIG.groupMax-(existing?lessonInfo(sid).count:0);
+        const take=[];let n=0;for(const r of fits){if(n+size(r)<=room){take.push(r);n+=size(r)}}
+        const score=take.length+(existing?1:0);
+        if(take.length&&(score>=2)&&(!best||score>best.score))best={sid,take,score};
+      }
+    }
+    if(!best)break;
+    best.take.forEach(r=>place(r,best.sid));
+  }
+  // 4. singles: join a group one level away
+  pool().sort(byConstraint).forEach(r=>{const s=r.availability.slots.find(s=>board.lessons[s.id]&&joinable(s.id,r,false));if(s)place(r,s.id)});
+  save();render();
+  const left=REQ.filter(r=>!lessonOf(r.id)).length;
+  toast(placed?`Grouped ${placed} request${placed===1?"":"s"}${left?`, ${left} still waiting`:""}`:"Nothing new to group");
+}
+
+/* ---------- Manual moves ---------- */
+function assign(reqId,slotId){
+  const r=byId(reqId),cur=lessonOf(reqId);
+  const i=lessonInfo(slotId);
+  if(i){
+    if(i.l.status==="confirmed"){toast("That lesson is confirmed. Unconfirm it first.");return}
+    if(i.priv||r.lesson.format==="private"){toast("Private lessons can't share a time");return}
+    if(i.count+size(r)>CONFIG.groupMax){toast(`Groups max out at ${CONFIG.groupMax} players`);return}
+  }
+  if(cur){const l=board.lessons[cur[0]];l.members=l.members.filter(x=>x!==reqId);if(!l.members.length)delete board.lessons[cur[0]]}
+  (board.lessons[slotId] ||= {members:[],status:"draft"}).members.push(reqId);
+  save();render();toast(`${r.player.first} added to ${fmtDay(slotId.slice(0,10))}, ${fmtTime(slotId.slice(11))}`);
+}
+function unassign(reqId){const cur=lessonOf(reqId);if(!cur)return;const l=board.lessons[cur[0]];if(l.status==="confirmed"){l.status="draft"}l.members=l.members.filter(x=>x!==reqId);if(!l.members.length)delete board.lessons[cur[0]];save();render()}
+
+/* ---------- Render ---------- */
+function reqDesc(r){
+  if(r.lesson.format==="private")return"Private";
+  if(r.lesson.groupType==="friends")return`Group with ${r.friends.length} friend${r.friends.length===1?"":"s"}${r.lesson.openToMore?", open to more":""}`;
+  return"Small group, match me";
+}
+function levelChip(r){const l=lvl(r.player.level);return `<span class="chip level">${esc(l.short)}${r.player.travelAgeGroup?` ${esc(r.player.travelAgeGroup)}`:""}</span>`}
+function playerName(r){return `${esc(r.player.first)} ${esc(r.player.last)}${r.player.age?` <small>(${r.player.age})</small>`:""}${r.friends?.length?` <small>+ ${r.friends.map(f=>esc(f.name)).join(", ")}</small>`:""}`}
+function slotOption(r,s){
+  const i=lessonInfo(s.id);
+  let note="open";
+  if(!s.available)note="taken";
+  else if(i){const blocked=i.priv||r.lesson.format==="private"||i.count+size(r)>CONFIG.groupMax||i.tracks[0]!==r.track||i.l.status==="confirmed";
+    note=i.priv?"private lesson":`${i.count} ${lvl(i.players[0].level).short}${i.tracks[0]!==r.track?` (${i.tracks[0]})`:""}`;if(blocked)note+=", full";}
+  return `<option value="${s.id}">${fmtDay(s.date)}, ${fmtTime(s.start)} (${note})</option>`;
+}
+function renderWaiting(){
+  const list=REQ.filter(r=>!lessonOf(r.id)&&(filter==="all"||r.track===filter));
+  $("#wCount").textContent=`${list.length} request${list.length===1?"":"s"}`;
+  if(!list.length){$("#waiting").innerHTML=`<div class="empty">Everyone is placed. Confirm the lessons on the right to send messages.</div>`;return}
+  const order=r=>(r.track==="adult"?0:10)+lvl(r.player.level).order;
+  $("#waiting").innerHTML=list.sort((a,b)=>order(a)-order(b)).map(r=>{
+    const slots=(r.availability?.slots||[]).map(s=>sessions.find(x=>x.id===s.id)||{...s,available:false});
+    const matchable=r.lesson.groupType==="match"&&!REQ.some(o=>o.id!==r.id&&o.track===r.track&&Math.abs(lvl(o.player.level).order-lvl(r.player.level).order)<=1&&o.availability?.slots?.some(s=>canMake(r,s.id)));
+    return `<article class="req ${matchable?"flag":""}">
+      <div class="req-top"><div><div class="req-name">${playerName(r)}</div><div class="req-meta">${reqDesc(r)}</div></div>${r.demo?"":'<span class="chip ok">New</span>'}</div>
+      <div class="chips"><span class="chip ${r.track}">${TRACKS[r.track].name}</span>${levelChip(r)}<span class="chip">Can make ${slots.length||"no"} time${slots.length===1?"":"s"}</span></div>
+      ${matchable?`<p class="why">No players at this level share a time yet.</p>`:""}
+      ${r.availability?.flexible?`<p class="why">Flexible: ${esc(r.availability.note)}</p>`:""}
+      <details><summary>Details</summary><dl>
+        <dt>Times</dt><dd>${slots.map(s=>esc(slotLabel(s))).join("<br>")||"None picked"}</dd>
+        <dt>Focus</dt><dd>${(r.focus?.skills||[]).map(id=>SKILLS.find(s=>s.id===id)?.name).filter(Boolean).join(", ")||"Not set"}</dd>
+        <dt>Contact</dt><dd>${esc(r.contact.name)}<br>${esc(r.contact.phone)}<br>${esc(r.contact.email)}<br>Prefers ${esc(r.contact.preferred.toLowerCase())}, pays by ${esc(r.payment.method)}</dd>
+      </dl></details>
+      ${slots.length?`<div class="assign"><label class="sr-only" for="as-${r.id}">Put ${esc(r.player.first)} in a time</label><select id="as-${r.id}"><option value="">Put in a time…</option>${slots.map(s=>slotOption(r,s)).join("")}</select><button class="btn btn-line btn-sm" data-assign="${r.id}" type="button">Add</button></div>`:""}
+    </article>`}).join("");
+}
+function renderSlots(){
+  const waiting=REQ.filter(r=>!lessonOf(r.id)&&(filter==="all"||r.track===filter));
+  const show=sessions.filter(s=>{
+    const i=lessonInfo(s.id);
+    if(i)return filter==="all"||i.tracks.includes(filter);
+    if(slotMode==="all")return true;
+    return s.available&&waiting.some(r=>canMake(r,s.id));
+  });
+  if(!show.length){$("#slots").innerHTML=`<div class="empty">No ice times with waiting players. Switch to "All times" to see the full schedule.</div>`;return}
+  let html="",day="";
+  for(const s of show){
+    if(s.date!==day){day=s.date;const n=sessions.filter(x=>x.date===day&&board.lessons[x.id]).length;html+=`<h3 class="day-h">${fmtDay(day,{weekday:"long",month:"short",day:"numeric"})}${n?`<small>${n} lesson${n===1?"":"s"}</small>`:""}</h3>`}
+    const i=lessonInfo(s.id);
+    const t=`<div class="t"><b>${fmtTime(s.start)}</b><span>to ${fmtTime(s.end)}</span></div>`;
+    if(!i){
+      if(!s.available){html+=`<div class="slot open taken">${t}<p class="open-line">Already booked at the rink</p></div>`;continue}
+      const can=waiting.filter(r=>canMake(r,s.id));
+      html+=`<div class="slot open">${t}<p class="open-line">${can.length?`<b>${can.length} waiting</b> can make this: ${can.slice(0,4).map(r=>`${esc(r.player.first)} (${esc(lvl(r.player.level).short)})`).join(", ")}${can.length>4?"…":""}`:"Open"}</p></div>`;continue;
+    }
+    const conf=i.l.status==="confirmed";
+    const fit=i.tracks.length>1?'<span class="chip warn">Adults and youth mixed</span>':i.priv?"":i.spread===0?'<span class="chip ok">Same level</span>':i.spread===1?'<span class="chip warn">Levels one apart</span>':'<span class="chip warn">Mixed levels</span>';
+    const host=i.ms[0];
+    const kind=i.priv?"Private lesson":host.lesson.groupType==="friends"&&i.ms.length===1?"Small group (friends)":"Small group";
+    html+=`<div class="slot ${conf?"confirmed":""}">${t}<div>
+      <div class="lesson-h"><b>${kind}</b><div class="chips" style="margin:0"><span class="chip ${host.track}">${TRACKS[host.track].name}</span>${fit}${conf?'<span class="chip ok">Confirmed</span>':""}</div></div>
+      <ul class="members">${i.ms.map(r=>`<li><span>${playerName(r)} <small>${esc(lvl(r.player.level).short)}${r.player.travelAgeGroup?` ${esc(r.player.travelAgeGroup)}`:""}</small></span>${conf?"":`<button type="button" data-remove="${r.id}" aria-label="Move ${esc(r.player.first)} back to waiting">×</button>`}</li>`).join("")}</ul>
+      <div class="lesson-f"><span class="cap">${i.priv?"1 player":`${i.count} of ${CONFIG.groupMax} players`}</span>
+        <span>${conf?`<button class="btn-quiet" data-unconfirm="${s.id}" type="button">Unconfirm</button><button class="btn btn-line btn-sm" data-msgs="${s.id}" type="button">Messages</button>`:`<button class="btn btn-red btn-sm" data-confirm="${s.id}" type="button">Confirm lesson</button>`}</span></div>
+    </div></div>`;
+  }
+  $("#slots").innerHTML=html;
+}
+function renderStats(){
+  const total=REQ.length,placed=REQ.filter(r=>lessonOf(r.id)).length;
+  const conf=REQ.filter(r=>{const l=lessonOf(r.id);return l&&l[1].status==="confirmed"}).length;
+  $("#stats").innerHTML=`<li><b>${total-placed}</b>waiting</li><li><b>${placed-conf}</b>grouped</li><li><b>${conf}</b>confirmed</li><li><b>${Object.keys(board.lessons).length}</b>lessons</li>`;
+}
+function render(){REQ=requests();prune();renderStats();renderWaiting();renderSlots()}
+
+/* ---------- Messages ---------- */
+function messageFor(r,s,i){
+  const youth=r.track==="youth",first=r.contact.name.split(" ")[0];
+  const who=youth?`${r.player.first}'s`:"your";
+  const kind=i.priv?"private lesson":"small-group lesson";
+  const others=i.count-size(r);
+  const lvlName=lvl(i.players[0].level).short;
+  const groupLine=i.priv?"":others>0?` ${youth?r.player.first+" will":"You'll"} be skating with ${others} other ${lvlName} player${others===1?"":"s"}.`:"";
+  const handle=r.payment.method==="Venmo"?(CONFIG.venmo?` (${CONFIG.venmo})`:""):(CONFIG.zelle?` (${CONFIG.zelle})`:"");
+  return `Hi ${first}, ${who} ${kind} with Coach Blake is confirmed for ${fmtDay(s.date,{weekday:"long",month:"short",day:"numeric"})}, ${fmtTime(s.start)} to ${fmtTime(s.end)} at StarCenter Northlake (13850 Chadwick Pkwy).${groupLine}\n\nPlease send payment by ${r.payment.method}${handle} to hold the spot. Full gear with a full cage, and ${youth?"a parent signs":"sign"} the rink waiver at the front desk before the first lesson.\n\nSee you on the ice!\nBlake`;
+}
+function openMessages(slotId){
+  const s=sessions.find(x=>x.id===slotId),i=lessonInfo(slotId);
+  $("#dlgTitle").textContent=`${i.priv?"Private lesson":"Small group"} confirmed`;
+  $("#dlgBody").innerHTML=`<p style="color:var(--muted);margin-bottom:14px">${esc(slotLabel(s))}. Send each family their confirmation.</p>`+i.ms.map(r=>{
+    const msg=messageFor(r,s,i),digits=r.contact.phone.replace(/\D/g,"");
+    return `<div class="msg"><div class="msg-h"><b>${esc(r.contact.name)}</b><span>Prefers ${esc(r.contact.preferred.toLowerCase())}</span></div>
+      <textarea aria-label="Message to ${esc(r.contact.name)}">${esc(msg)}</textarea>
+      <div class="msg-a"><button class="btn btn-line btn-sm" data-copy type="button">Copy</button>
+      <a class="btn btn-line btn-sm" data-sms href="sms:${digits}?&body=${encodeURIComponent(msg)}">Text</a>
+      <a class="btn btn-line btn-sm" data-mail href="mailto:${esc(r.contact.email)}?subject=${encodeURIComponent("Your Skate With Blake lesson is confirmed")}&body=${encodeURIComponent(msg)}">Email</a></div>
+      <p style="font-size:13px;color:var(--muted);margin-top:6px">${esc(r.contact.phone)}<br>${esc(r.contact.email)}</p></div>`}).join("");
+  $("#dlg").showModal();
+}
+$("#dlgBody").addEventListener("input",e=>{ // keep Text/Email links in sync with edits
+  const box=e.target.closest(".msg");if(!box)return;const v=e.target.value;
+  const sms=$("[data-sms]",box),mail=$("[data-mail]",box);
+  sms.href=sms.href.replace(/body=.*$/,"body="+encodeURIComponent(v));mail.href=mail.href.replace(/body=.*$/,"body="+encodeURIComponent(v));
+});
+$("#dlgBody").addEventListener("click",async e=>{const b=e.target.closest("[data-copy]");if(!b)return;const ta=$("textarea",b.closest(".msg"));
+  try{await navigator.clipboard.writeText(ta.value);toast("Message copied")}catch(err){ta.select();toast("Select the text and copy")}});
+$("#dlgClose").addEventListener("click",()=>$("#dlg").close());
+$("#dlg").addEventListener("click",e=>{if(e.target===$("#dlg"))$("#dlg").close()});
+
+/* ---------- Events ---------- */
+document.addEventListener("click",e=>{
+  const a=e.target.closest("[data-assign]");if(a){const v=$("#as-"+a.dataset.assign).value;if(!v){toast("Pick a time first");return}assign(a.dataset.assign,v)}
+  const r=e.target.closest("[data-remove]");if(r)unassign(r.dataset.remove);
+  const c=e.target.closest("[data-confirm]");if(c){const i=lessonInfo(c.dataset.confirm);
+    if(i.tracks.length>1){toast("Split adults and youth before confirming");return}
+    board.lessons[c.dataset.confirm].status="confirmed";save();render();openMessages(c.dataset.confirm)}
+  const u=e.target.closest("[data-unconfirm]");if(u){board.lessons[u.dataset.unconfirm].status="draft";save();render()}
+  const m=e.target.closest("[data-msgs]");if(m)openMessages(m.dataset.msgs);
+  const f=e.target.closest("[data-filter]");if(f){filter=f.dataset.filter;$$("[data-filter]").forEach(b=>b.setAttribute("aria-pressed",b===f));render()}
+  const sm=e.target.closest("[data-slots]");if(sm){slotMode=sm.dataset.slots;$$("[data-slots]").forEach(b=>b.setAttribute("aria-pressed",b===sm));render()}
+  const t=e.target.closest("[data-tab]");if(t){$("#board").dataset.tab=t.dataset.tab;$$("[data-tab]").forEach(b=>b.setAttribute("aria-pressed",b===t))}
+});
+$("#autoBtn").addEventListener("click",()=>{autoGroup();if(innerWidth<=920){$("#board").dataset.tab="slots";$$("[data-tab]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.tab==="slots"))}});
+$("#resetBtn").addEventListener("click",()=>{board={lessons:{}};save();render();toast("Board cleared")});
+$("#showSample").checked=showSample;
+$("#showSample").addEventListener("change",e=>{showSample=e.target.checked;SWB.store("swb-coach-sample",showSample);render()});
+render();
+</script>
+</body>
+</html>
