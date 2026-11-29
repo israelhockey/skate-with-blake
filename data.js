@@ -18,6 +18,13 @@ const SWB = (() => {
     // TODO(client): fill in to have them appear in confirmation messages
     zelle: "",   // e.g. "(817) 555-0100"
     venmo: "",   // e.g. "@ChrisBlake"
+    /* Google Calendar connection on the coach page.
+       Paste the OAuth Web client ID from Google Cloud Console (APIs & Services >
+       Credentials). Authorized JavaScript origin: https://israelhockey.github.io
+       Until this is set, the coach page still offers per-lesson "Add to Google
+       Calendar" links and an .ics download. */
+    googleClientId: "",
+    lessonCalendarName: "Skate With Blake lesson",
   };
 
   /* price: set a number to show it, or null to show "sent with confirmation".

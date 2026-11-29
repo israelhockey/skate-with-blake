@@ -25,10 +25,25 @@ Landing page, booking flow and coach board for **Skate With Blake**, private and
 
 ## Coach board
 
-- Waiting requests sorted by adult/youth and level, showing which times each player can make.
-- **Auto-group by level** fills ice times in this order: private lessons, then friend groups, then same-level "match me" players (most constrained first, max 4 per group), then lone players into a group one level away.
-- Manual changes: put any player in a time, or move them back to waiting. Each group is tagged Same level, Levels one apart, or Mixed. The board blocks mixing adults with youth and sharing a private lesson's time.
-- **Confirm lesson** writes a confirmation message for each family, with Copy, Text and Email buttons.
+Three tabs, with a summary across the top (waiting, draft groups, confirmed, waiting on payment, and the next lesson).
+
+- **Requests:** waiting players sorted by adult/youth and level, plus every ice time.
+  - **Auto-group by level** fills ice times in this order: private lessons, then friend groups, then same-level "match me" players (max 4 per group), then lone players into a group one level away. It skips times that clash with Chris's calendar.
+  - Manual moves are blocked from mixing adults with youth and from sharing a private lesson's time.
+  - **Confirm lesson** writes a message for each family, with Copy, Text and Email buttons.
+- **Calendar:** a rolling 7-day view (an agenda list on phones) with confirmed lessons, draft groups, open ice times and Google Calendar events. Clashes are flagged.
+  - **Connect Google Calendar** shows his events and adds confirmed lessons to his calendar automatically, updating or removing them when a lesson changes.
+  - Without connecting, he can download all confirmed lessons as an `.ics` file, or add lessons one at a time.
+- **Lessons:** confirmed lessons with contacts, a paid checkbox for each player, messages and "Add to Google Calendar".
+
+### Google Calendar setup (one time)
+
+1. Go to https://console.cloud.google.com, create a project (e.g. "Skate With Blake") and enable the **Google Calendar API**.
+2. **OAuth consent screen:** choose External, add the app name and support email, add the scope `.../auth/calendar.events`, and add Chris's Google account as a test user.
+3. **Credentials > Create credentials > OAuth client ID > Web application.** Under Authorized JavaScript origins, add `https://israelhockey.github.io` (plus the custom domain later).
+4. Paste the client ID into `CONFIG.googleClientId` in `data.js` and push.
+
+No client secret is needed. The sign-in runs in the browser with Google's own popup, and the token stays in memory. While the app is in "testing" mode, only the listed test users can connect, which is fine for Chris. Making it public later requires Google's app verification.
 
 ## Status
 
