@@ -70,7 +70,23 @@ p{margin:0}
 .next p{color:#C8D3E8;font-size:15px}
 .next .btn{align-self:flex-start;margin-top:auto}
 @media (max-width:980px){.overview{grid-template-columns:1fr}}
-@media (max-width:560px){.stats{grid-template-columns:1fr 1fr}.stats b{font-size:28px}}
+.stats .s{display:none}
+@media (max-width:760px){
+  .overview{padding:14px 0 12px;gap:10px}
+  .overview h1{font-size:30px}
+  .overview .date{margin-top:2px;font-size:14px}
+  .stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
+  .stats li button{padding:10px 10px}
+  .stats b{font-size:26px}
+  .stats .l{display:none}.stats .s{display:block;font-size:12.5px;line-height:1.25}
+  .next{padding:14px 16px;flex-direction:row;flex-wrap:wrap;align-items:center;gap:2px 12px}
+  .next small{width:100%}
+  .next b{font-size:22px;margin-right:auto}
+  .next p{display:none}
+  .next .btn{margin-top:0}
+  .note{font-size:13px;padding:10px 12px;margin-bottom:16px}
+  .view-h h2{font-size:32px}
+}
 
 .note{background:#fff;border:1px solid var(--paint);border-left:4px solid var(--blue);border-radius:8px;padding:12px 16px;font-size:14px;color:var(--muted);margin-bottom:22px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .note label{display:flex;gap:8px;align-items:center;font-weight:600;color:var(--navy);cursor:pointer}
@@ -101,7 +117,7 @@ p{margin:0}
 .col-h span{font-size:14px;color:var(--muted)}
 .subtabs{display:none}
 @media (max-width:920px){
-  .board{grid-template-columns:1fr}
+  .board{grid-template-columns:minmax(0,1fr)}
   .subtabs{display:flex;margin-bottom:12px}.subtabs .seg{width:100%}.subtabs .seg button{flex:1}
   .board[data-tab="waiting"] .col-slots{display:none}
   .board[data-tab="slots"] .col-waiting{display:none}
@@ -121,7 +137,7 @@ p{margin:0}
 .req dt{color:var(--muted)}
 .req dd{margin:0}
 .assign{display:flex;gap:8px;margin-top:12px}
-select.sel{flex:1;min-width:0;min-height:38px;padding:6px 32px 6px 10px;border:1.5px solid #AEBCCB;border-radius:6px;font:500 14px var(--body);color:var(--navy);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%230D1B3D' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 10px center;appearance:none}
+select.sel{flex:1;min-width:0;width:100%;min-height:38px;padding:6px 32px 6px 10px;border:1.5px solid #AEBCCB;border-radius:6px;font:500 14px var(--body);color:var(--navy);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%230D1B3D' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 10px center;appearance:none}
 .day-h{font:800 22px/1 var(--display);margin:20px 0 10px;display:flex;gap:10px;align-items:baseline}
 .day-h:first-child{margin-top:0}
 .day-h small{font:600 13px var(--body);color:var(--muted)}
@@ -644,10 +660,10 @@ function renderOverview(){
   const conf=confirmedIds();
   const drafts=Object.keys(board.lessons).filter(sid=>board.lessons[sid].status!=="confirmed"&&lessonInfo(sid)).length;
   const unpaid=conf.reduce((n,sid)=>n+board.lessons[sid].members.filter(id=>!board.lessons[sid].paid?.[id]).length,0);
-  $("#stats").innerHTML=`<li><button data-go="requests"><b>${waiting}</b><span>waiting to be placed</span></button></li>
-    <li><button data-go="requests"><b>${drafts}</b><span>draft groups to confirm</span></button></li>
-    <li><button data-go="lessons"><b>${conf.length}</b><span>confirmed lessons</span></button></li>
-    <li class="${unpaid?"alert":""}"><button data-go="lessons" data-unpaid><b>${unpaid}</b><span>waiting on payment</span></button></li>`;
+  $("#stats").innerHTML=`<li><button data-go="requests"><b>${waiting}</b><span class="l">waiting to be placed</span><span class="s">waiting</span></button></li>
+    <li><button data-go="requests"><b>${drafts}</b><span class="l">draft groups to confirm</span><span class="s">drafts</span></button></li>
+    <li><button data-go="lessons"><b>${conf.length}</b><span class="l">confirmed lessons</span><span class="s">confirmed</span></button></li>
+    <li class="${unpaid?"alert":""}"><button data-go="lessons" data-unpaid><b>${unpaid}</b><span class="l">waiting on payment</span><span class="s">unpaid</span></button></li>`;
   const bw=$("#badgeWaiting"),bu=$("#badgeUnpaid");bw.hidden=!waiting;bw.textContent=waiting;bu.hidden=!unpaid;bu.textContent=unpaid;
   const up=conf.map(slotOf)[0];
   if(up){const i=lessonInfo(up.id);
