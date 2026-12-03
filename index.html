@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Skate With Blake · Hockey lessons at StarCenter Northlake</title>
-<meta name="description" content="Private and small-group hockey lessons with Coach Chris Blake at StarCenter Northlake, Texas. Adult league and youth players of every level.">
+<meta name="description" content="Private, semi-private and small-group hockey lessons with Coach Chris Blake at StarCenter Northlake, Texas. 60-minute sessions, ice included. Adults and youth.">
 <meta name="theme-color" content="#0D1B3D">
 <link rel="canonical" href="https://israelhockey.github.io/skate-with-blake/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -13,14 +13,14 @@
 <meta property="og:site_name" content="Skate With Blake">
 <meta property="og:url" content="https://israelhockey.github.io/skate-with-blake/">
 <meta property="og:title" content="Skate With Blake: hockey lessons at StarCenter Northlake">
-<meta property="og:description" content="Private and small-group hockey lessons with Coach Chris Blake, for adult league and youth players. Request a lesson in two minutes.">
+<meta property="og:description" content="Private, semi-private and small-group hockey lessons with Coach Chris Blake. 60-minute sessions, ice included.">
 <meta property="og:image" content="https://israelhockey.github.io/skate-with-blake/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Coach Chris Blake skating with the puck, next to the Skate With Blake name">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Skate With Blake: hockey lessons at StarCenter Northlake">
-<meta name="twitter:description" content="Private and small-group hockey lessons with Coach Chris Blake, for adult league and youth players.">
+<meta name="twitter:description" content="Private, semi-private and small-group hockey lessons with Coach Chris Blake.">
 <meta name="twitter:image" content="https://israelhockey.github.io/skate-with-blake/og-image.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,11 +33,12 @@
   --red:#D2202F; --red-dark:#B01A27; --paint:#C5D1DA; --muted:#4F5D78; --ok:#1D7A4D;
   --display:"Big Shoulders Display","Big Shoulders","Oswald","Arial Narrow",sans-serif;
   --body:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --r-rink:56px; --r-panel:14px; --r-input:6px; --wrap:1200px;
+  --r-big:28px; --r-panel:14px; --r-input:6px; --wrap:1200px;
+  --sec:80px; --head:76px;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;scroll-padding-top:var(--head)}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{margin:0;background:var(--ice);color:var(--navy);font:400 17px/1.6 var(--body);-webkit-font-smoothing:antialiased}
 img,svg{display:block}
@@ -48,10 +49,10 @@ a{color:var(--blue)}
 .skip{position:absolute;left:12px;top:-60px;background:var(--navy);color:#fff;padding:10px 14px;border-radius:6px;z-index:50}
 .skip:focus{top:12px}
 h1,h2,h3{font-family:var(--display);font-weight:800;line-height:.95;letter-spacing:-.005em;margin:0}
-h2{font-size:clamp(40px,4.8vw,60px);text-wrap:balance}
-h3{font-size:30px;font-weight:700;line-height:1}
+h2{font-size:clamp(38px,4.4vw,56px);text-wrap:balance}
+h3{font-size:28px;font-weight:700;line-height:1}
 p{margin:0}
-.lede{font-size:19px;color:var(--muted);max-width:52ch}
+.lede{font-size:18px;color:var(--muted);max-width:56ch}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;border:2px solid transparent;font:700 17px/1 var(--body);text-decoration:none;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
 .btn-red{background:var(--red);color:#fff}
@@ -63,167 +64,106 @@ p{margin:0}
 .btn[disabled]{opacity:.5;cursor:not-allowed}
 
 /* Header */
-.site-head{position:sticky;top:0;z-index:20;background:rgba(238,243,246,.92);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid transparent;transition:border-color .2s}
+.site-head{position:sticky;top:0;z-index:20;background:rgba(238,243,246,.94);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid transparent;transition:border-color .2s}
 .site-head.scrolled{border-bottom-color:var(--paint)}
-.head-row{display:flex;align-items:center;justify-content:space-between;height:76px;gap:24px}
+.head-row{display:flex;align-items:center;justify-content:space-between;height:var(--head);gap:24px}
 .logo{display:flex;color:var(--navy);text-decoration:none}
 .logo svg{height:46px;width:auto}
-.nav{display:flex;align-items:center;gap:28px}
+.nav{display:flex;align-items:center;gap:26px}
 .nav a{color:var(--navy);text-decoration:none;font-weight:600;font-size:16px}
 .nav a:not(.btn):hover{color:var(--blue)}
 .nav .btn{min-height:44px;padding:0 20px;font-size:16px}
-@media (max-width:860px){.nav a:not(.btn){display:none}}
+@media (max-width:900px){.nav a:not(.btn){display:none}}
 
-/* Photos (fall back to a styled frame until the real photo is added) */
-.photo{position:relative;margin:0;overflow:hidden;background:var(--navy)}
-.photo img{width:100%;height:100%;object-fit:cover}
-.photo .ph{display:none}
-.photo.missing img{display:none}
-.photo.missing .ph{display:grid;place-items:center;position:absolute;inset:0;padding:24px;text-align:center;color:#9FB0D0;font-size:15px;background:
-  radial-gradient(circle at 70% 50%,transparent 0 22%,rgba(210,32,47,.35) 22% 22.6%,transparent 22.6%),
-  linear-gradient(90deg,transparent 0 30%,rgba(36,86,200,.55) 30% 31.5%,transparent 31.5%),
-  var(--navy)}
-.photo.missing .ph b{display:block;font:800 26px/1 var(--display);color:#fff;margin-bottom:6px}
+/* Photos: always the full original picture, never cropped */
+.pic{margin:0;border-radius:var(--r-panel);overflow:hidden;background:var(--edge,#ccc)}
+.pic img{width:100%;height:auto}
 
-/* Hero: copy left, photo bleeds to the right edge */
-.hero{position:relative;display:flex;align-items:center;min-height:min(760px,calc(100svh - 76px));padding:0 0 8px}
-.hero-photo{position:absolute;top:0;right:0;bottom:0;width:50%;margin:0;background:var(--navy)}
-.hero-photo img{width:100%;height:100%;object-fit:cover;object-position:62% 45%}
-.hero > .wrap{position:relative;z-index:1;width:100%}
-.hero-copy{max-width:min(520px,42vw);padding:56px 0 72px}
-.hero h1{font-size:clamp(84px,8.4vw,128px);font-weight:900;line-height:.86;letter-spacing:-.01em}
+/* Hero */
+.hero{padding:40px 0 var(--sec)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:56px;align-items:center}
+.hero h1{font-size:clamp(84px,8.4vw,124px);font-weight:900;line-height:.86;letter-spacing:-.01em}
 .hero h1 span{display:block}
-.hero .lede{margin-top:26px}
-.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
-.hero-cred{margin-top:36px;padding-top:18px;border-top:2px solid var(--navy);font-size:15px;line-height:1.5;color:var(--muted);max-width:40ch}
-@media (max-width:900px){
-  .hero{display:block;min-height:0}
-  .hero-photo{position:relative;width:100%;aspect-ratio:5/4}
-  .hero-photo img{object-position:60% 0%}
-  .hero-copy{max-width:none;padding:32px 0 56px}
-}
-@media (max-width:600px){
-  .hero-photo{aspect-ratio:5/4}
-  .hero-photo img{object-position:60% 0%}
-  .hero h1{font-size:68px}
-  .hero-copy{padding:22px 0 48px}
-  .hero .lede{margin-top:16px;font-size:17px}
-  .hero-actions{margin-top:22px}
-  .hero-cred{margin-top:28px}
+.hero .lede{margin-top:24px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.hero-cred{margin-top:34px;padding-top:16px;border-top:2px solid var(--navy);font-size:15px;line-height:1.5;color:var(--muted);max-width:44ch}
+.hero-pic{--edge:#cccbcb;width:min(440px,36vw)}
+@media (max-width:860px){
+  .hero{padding:20px 0 56px}
+  .hero-grid{grid-template-columns:1fr;gap:28px}
+  .hero-pic{width:100%;max-width:440px}
 }
 
 /* Sections */
-.section{padding:88px 0}
-.section-head{display:grid;gap:14px;max-width:720px;margin-bottom:36px}
-@media (max-width:860px){.section-head{margin-bottom:28px}.section{padding:64px 0}}
+.section{padding:var(--sec) 0 0}
+.section-head{display:grid;gap:12px;max-width:720px;margin-bottom:32px}
 
-/* Lesson formats */
-.formats{display:grid;grid-template-columns:1fr 1fr;background:var(--white);border:2px solid var(--navy);border-radius:var(--r-panel);overflow:hidden}
-.format{padding:30px 32px 28px;display:flex;flex-direction:column;gap:12px}
-.format + .format{border-left:1px solid var(--paint)}
-.format h3{font-size:36px}
-.format .who{font-size:15px;font-weight:700;color:var(--red);margin-top:-6px}
-.format ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
-.format ul li{padding-left:24px;position:relative}
-.format ul li::before{content:"";position:absolute;left:0;top:.7em;width:12px;height:3px;background:var(--red);border-radius:2px}
-.format .rate{margin-top:auto;padding-top:16px;border-top:1px dashed var(--paint);font-size:15px;color:var(--muted)}
-.format .rate b{font:800 30px/1 var(--display);color:var(--navy)}
-.where{margin-top:18px;font-size:16px;color:var(--muted)}
-@media (max-width:760px){.formats{grid-template-columns:1fr}.format + .format{border-left:none;border-top:1px solid var(--paint)}}
+/* Lesson options */
+.prices{display:grid;grid-template-columns:repeat(3,1fr);background:var(--white);border:2px solid var(--navy);border-radius:var(--r-panel);overflow:hidden}
+.price{padding:28px 28px 26px;display:flex;flex-direction:column;gap:6px}
+.price + .price{border-left:1px solid var(--paint)}
+.price h3{font-size:32px}
+.price .who{font-size:15px;color:var(--muted)}
+.price .amt{margin-top:14px;font:900 56px/.9 var(--display)}
+.price .amt small{font:600 15px var(--body);color:var(--muted);margin-left:6px}
+.facts{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:16px;font-size:15px;color:var(--muted)}
+.facts span{display:inline-flex;align-items:center;gap:8px}
+.facts span::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--red)}
+@media (max-width:760px){.prices{grid-template-columns:1fr}.price + .price{border-left:none;border-top:1px solid var(--paint)}.price{padding:18px 20px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px}.price .amt{grid-row:1/3;grid-column:2;margin:0;font-size:44px;text-align:right}.price .amt small{display:block;margin:4px 0 0;font-size:13px}.price h3{font-size:28px}}
 
-/* Adults & youth */
-.tracks{display:grid;grid-template-columns:1fr 1fr;gap:28px}
-.track{background:var(--white);border:1px solid var(--paint);border-radius:var(--r-panel);overflow:hidden;display:flex;flex-direction:column}
-.track .photo{aspect-ratio:4/3}
-.track.adult .photo img{object-position:50% 30%}
-.track.youth .photo{background:#fff}
-.track.youth .photo img{object-fit:contain;padding:8px 8px 0}
-.track-body{padding:28px 28px 30px;display:flex;flex-direction:column;gap:16px;flex:1}
-.track-body h3{font-size:38px}
-.track-body .ages{font-size:15px;color:var(--muted);margin-top:-8px}
-.lv{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.lv li{display:grid;grid-template-columns:120px 1fr;gap:12px;font-size:16px;line-height:1.4}
+/* Adult & youth */
+.players{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;align-items:center}
+.players .pic{--edge:#ced3d3}
+.tracks{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.track{background:var(--white);border:1px solid var(--paint);border-radius:var(--r-panel);padding:24px;display:flex;flex-direction:column;gap:12px}
+.track h3{font-size:32px}
+.track .ages{font-size:15px;color:var(--muted);margin-top:-6px}
+.lv{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:8px}
+.lv li{display:flex;justify-content:space-between;gap:12px;font-size:16px;padding-bottom:8px;border-bottom:1px solid var(--ice)}
+.lv li:last-child{border-bottom:none;padding-bottom:0}
 .lv b{font-weight:700}
-.lv span{color:var(--muted)}
-.track-body .btn{margin-top:auto;align-self:flex-start}
-@media (max-width:760px){.tracks{grid-template-columns:1fr}.lv li{grid-template-columns:1fr;gap:0}}
+.lv span{color:var(--muted);text-align:right}
+.track .btn{margin-top:auto;align-self:flex-start;min-height:44px;font-size:16px}
+@media (max-width:960px){.players{grid-template-columns:1fr;gap:24px}.players .pic{max-width:520px}}
+@media (max-width:560px){.tracks{grid-template-columns:1fr}}
 
-/* Meet Coach Blake: navy band, Chris standing on the bottom edge and breaking out the top */
-.coach-band{position:relative;background:var(--navy);color:#fff;border-radius:var(--r-rink);margin:170px 16px 40px}
-.seven-clip{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none}
-.seven{position:absolute;left:4%;bottom:-.14em;font:900 clamp(420px,46vw,680px)/1 var(--display);color:rgba(36,86,200,.22);user-select:none}
-.coach{position:relative;display:grid;grid-template-columns:11fr 13fr;gap:56px}
-.coach-art{position:relative;min-height:520px}
-.coach-art img{position:absolute;bottom:0;right:0;height:calc(100% + 90px);max-height:680px;width:auto;max-width:none}
-.coach-copy{padding:80px 0 72px}
-.coach-copy h2{color:#fff;margin-bottom:20px}
-.coach-bio{color:#C8D3E8;font-size:18px;max-width:56ch}
-.career{list-style:none;margin:36px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);position:relative}
-.career::before{content:"";position:absolute;left:0;right:0;top:9px;height:2px;background:rgba(159,187,245,.35)}
-.career li{position:relative;padding:32px 14px 0 0}
-.career li::before{content:"";position:absolute;left:0;top:2px;width:16px;height:16px;border-radius:50%;background:var(--navy);border:3px solid #9FBBF5}
-.career li.now::before{background:var(--red);border-color:var(--red)}
-.career b{display:block;font:800 20px/1.05 var(--display);color:#fff}
-.career span{display:block;font-size:14px;line-height:1.35;color:#9FB0D0;margin-top:6px}
-.cert{display:flex;align-items:center;gap:10px;margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,.16);font-weight:600;color:#fff}
-.cert svg{width:22px;height:22px;fill:var(--red);flex:none}
-@media (max-width:1000px){
-  .coach-band{margin-top:120px}
-  .coach{grid-template-columns:1fr;gap:0}
-  /* image back in normal flow on small screens: sized to fit, head breaks out the top of the band */
-  .coach-art{min-height:0;height:auto;display:flex;justify-content:center}
-  .coach-art img{position:static;transform:none;width:min(86%,380px);height:auto;max-height:none;margin-top:-96px}
-  .seven{left:50%;transform:translateX(-50%);bottom:auto;top:18px;font-size:clamp(300px,80vw,420px);line-height:.72}
-  .coach-copy{padding:24px 0 52px}
-  .career{grid-template-columns:1fr}
-  .career::before{left:7px;right:auto;top:6px;bottom:6px;width:2px;height:auto}
-  .career li{padding:0 0 20px 34px}
-  .career li::before{top:3px}
-}
-@media (max-width:600px){.coach-band{margin:110px 8px 32px;border-radius:28px}.coach-art img{margin-top:-80px;width:min(90%,360px)}.coach-bio{font-size:17px}.book{padding:56px 0 64px}.book-shell{margin-top:28px}}
-
-/* Skills, compact */
+/* Skills */
 .skills{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:0 32px;border-top:2px solid var(--navy)}
-.skills li{padding:18px 0;border-bottom:1px solid var(--paint)}
+.skills li{padding:16px 0;border-bottom:1px solid var(--paint)}
 .skills b{display:block;font-size:17px}
 .skills span{font-size:15px;color:var(--muted)}
 @media (max-width:860px){.skills{grid-template-columns:1fr 1fr}}
-@media (max-width:520px){.skills{grid-template-columns:1fr}}
+@media (max-width:520px){.skills{grid-template-columns:1fr}.skills li{padding:12px 0}}
 
 /* Booking */
-.book{padding:104px 0 96px}
-.book-shell{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:32px;align-items:start;margin-top:44px}
+.book-shell{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;align-items:start}
 @media (max-width:980px){.book-shell{grid-template-columns:minmax(0,1fr)}}
-.stepper{display:flex;gap:6px;list-style:none;margin:0 0 20px;padding:0;overflow-x:auto;scrollbar-width:none}
-.stepper::-webkit-scrollbar{display:none}
-.stepper li{flex:1 0 auto}
-.stepper button{width:100%;display:flex;align-items:center;gap:10px;padding:10px 14px 12px;background:none;border:none;border-top:4px solid var(--paint);font:600 15px var(--body);color:var(--muted);cursor:pointer;text-align:left;white-space:nowrap}
+.stepper{display:flex;gap:6px;list-style:none;margin:0 0 16px;padding:0}
+.stepper li{flex:1}
+.stepper button{width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px 12px;background:none;border:none;border-top:4px solid var(--paint);font:600 15px var(--body);color:var(--muted);cursor:pointer;text-align:left;white-space:nowrap}
 .stepper button .n{font:800 20px/1 var(--display)}
 .stepper button[aria-current="step"]{border-top-color:var(--red);color:var(--navy)}
 .stepper button.done{border-top-color:var(--navy);color:var(--navy)}
 .stepper button:disabled{cursor:default}
-@media (max-width:600px){.stepper button:not([aria-current="step"]) .lbl{display:none}.stepper li{flex:0 0 auto}.stepper li:has([aria-current="step"]){flex:1 0 auto}}
+@media (max-width:600px){.stepper button:not([aria-current="step"]) .lbl{display:none}.stepper li{flex:0 0 auto}.stepper li:has([aria-current="step"]){flex:1}}
 
-.panel{background:var(--white);border:2px solid var(--navy);border-radius:var(--r-panel);padding:40px}
-@media (max-width:600px){.panel{padding:26px 20px}}
+.panel{background:var(--white);border:2px solid var(--navy);border-radius:var(--r-panel);padding:36px}
 .step{display:none}
 .step.active{display:block;animation:stepIn .25s ease-out}
 @keyframes stepIn{from{opacity:0;transform:translateX(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.step.active{animation:none}}
-.step h3{font-size:40px;margin-bottom:8px}
-.step > .hint{color:var(--muted);margin-bottom:28px}
-@media (max-width:600px){.step h3{font-size:34px}}
+.step h3{font-size:36px;margin-bottom:22px}
 
-fieldset{border:none;margin:0 0 28px;padding:0;min-width:0}
-legend{font-weight:700;font-size:17px;margin-bottom:12px;padding:0}
+fieldset{border:none;margin:0 0 24px;padding:0;min-width:0}
+legend{font-weight:700;font-size:17px;margin-bottom:10px;padding:0}
 legend .opt,label .opt{font-weight:400;color:var(--muted);font-size:15px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px 20px}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 20px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 20px}
 @media (max-width:640px){.grid2,.grid3{grid-template-columns:1fr}}
-.field{display:grid;gap:7px}
+.field{display:grid;gap:6px}
 .field label{font-weight:600;font-size:16px}
 input[type=text],input[type=email],input[type=tel],input[type=number],select,textarea{width:100%;min-height:50px;padding:12px 14px;border:1.5px solid #AEBCCB;border-radius:var(--r-input);background:#fff;font:400 17px var(--body);color:var(--navy);transition:border-color .15s,box-shadow .15s}
-textarea{min-height:100px;resize:vertical;line-height:1.5}
+textarea{min-height:90px;resize:vertical;line-height:1.5}
 select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none'%3E%3Cpath d='M1 1l6 6 6-6' stroke='%230D1B3D' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:40px}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
 .invalid input,.invalid select,.invalid textarea{border-color:var(--red)}
@@ -232,15 +172,18 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 
 .choices{display:grid;gap:10px}
 .choices.cols2{grid-template-columns:1fr 1fr}
+.choices.cols3{grid-template-columns:repeat(3,1fr)}
 .choices.inline{display:flex;flex-wrap:wrap;gap:8px}
-@media (max-width:640px){.choices.cols2{grid-template-columns:1fr}}
+@media (max-width:640px){.choices.cols2,.choices.cols3{grid-template-columns:1fr}}
 .choice{position:relative;display:block}
 .choice input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
-.choice .tile{display:grid;grid-template-columns:22px 1fr;gap:14px;align-items:start;padding:16px 18px;border:1.5px solid #AEBCCB;border-radius:10px;background:#fff;transition:border-color .12s,background .12s;height:100%}
+.choice .tile{display:grid;grid-template-columns:22px 1fr;gap:12px;align-items:start;padding:14px 16px;border:1.5px solid #AEBCCB;border-radius:10px;background:#fff;transition:border-color .12s,background .12s;height:100%}
 .choice .tile .box{width:22px;height:22px;border:2px solid #8C9AB0;border-radius:50%;margin-top:2px;display:grid;place-items:center}
 .choice input[type=checkbox] + .tile .box{border-radius:5px}
 .choice .tile b{display:block;font-size:17px}
 .choice .tile span{display:block;color:var(--muted);font-size:15px;line-height:1.4;margin-top:2px}
+.choice .tile .pr{font:800 26px/1 var(--display);color:var(--navy);margin-top:8px}
+.choice .tile .pr small{font:600 13px var(--body);color:var(--muted);margin-left:4px}
 .choice:hover .tile{border-color:var(--navy)}
 .choice input:checked + .tile{border-color:var(--blue);background:var(--blue-soft);box-shadow:inset 0 0 0 1px var(--blue)}
 .choice input:checked + .tile .box{border-color:var(--blue);background:var(--blue)}
@@ -248,113 +191,166 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 .choice input[type=checkbox]:checked + .tile .box::after{width:11px;height:6px;border-radius:0;background:none;border:solid #fff;border-width:0 0 2.5px 2.5px;transform:rotate(-45deg) translate(1px,-1px)}
 .choice input:focus-visible + .tile{outline:3px solid var(--blue);outline-offset:2px}
 .choice input:disabled + .tile{opacity:.45;cursor:not-allowed}
-.choices.inline .choice .tile{grid-template-columns:auto;padding:10px 18px;border-radius:999px}
+.choices.inline .choice .tile{grid-template-columns:auto;padding:9px 16px;border-radius:999px}
 .choices.inline .choice .tile .box{display:none}
-.choices.inline .choice .tile b{font-size:16px;font-weight:600}
-.big .tile{padding:20px}
-.big .tile b{font:800 28px/1 var(--display)}
-.reveal{margin-top:14px;padding:18px;background:var(--ice);border-radius:10px}
-
-.friend{border-top:1px dashed var(--paint);padding-top:20px;margin-top:20px}
-.friend h4{margin:0 0 12px;font-size:16px}
-.counter{font-size:15px;color:var(--muted);margin:-4px 0 14px}
+.choices.inline .choice .tile b{font-size:15px;font-weight:600}
+.total{margin-top:12px;padding:12px 16px;background:var(--ice);border-radius:10px;font-size:16px}
+.total b{font:800 22px/1 var(--display)}
+.reveal{margin-top:12px;padding:16px;background:var(--ice);border-radius:10px;display:grid;gap:14px}
+.counter{font-size:15px;color:var(--muted);margin:-2px 0 10px}
 .counter b{color:var(--navy)}
 
 .days{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;margin:0 -2px;scrollbar-width:thin}
-.day{flex:0 0 auto;width:78px;padding:10px 0 12px;border:1.5px solid #AEBCCB;border-radius:10px;background:#fff;text-align:center;cursor:pointer;font:inherit;color:var(--navy)}
+.day{flex:0 0 auto;width:74px;padding:9px 0 11px;border:1.5px solid #AEBCCB;border-radius:10px;background:#fff;text-align:center;cursor:pointer;font:inherit;color:var(--navy)}
 .day:hover{border-color:var(--navy)}
 .day .dow{display:block;font-size:13px;font-weight:600;color:var(--muted)}
-.day .dnum{display:block;font:800 30px/1.05 var(--display)}
+.day .dnum{display:block;font:800 28px/1.05 var(--display)}
 .day .mon{display:block;font-size:12px;color:var(--muted)}
-.day .open{display:block;font-size:12px;font-weight:700;color:var(--ok);margin-top:4px}
+.day .open{display:block;font-size:12px;font-weight:700;color:var(--ok);margin-top:3px}
 .day .open.none{color:var(--muted);font-weight:500}
+.day .picked{display:block;font-size:12px;font-weight:700;color:var(--red);margin-top:3px}
 .day[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
 .day[aria-pressed="true"] .dow,.day[aria-pressed="true"] .mon{color:#B9C5DD}
 .day[aria-pressed="true"] .open{color:#9FE3BD}
-.day .picked{display:block;font-size:12px;font-weight:700;color:var(--red);margin-top:2px}
 .day[aria-pressed="true"] .picked{color:#FF9AA3}
-.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:16px}
-.slot{padding:14px 16px;border:1.5px solid #AEBCCB;border-radius:10px;background:#fff;text-align:left;cursor:pointer;font:inherit;color:var(--navy);position:relative}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px}
+.slot{padding:12px 14px;border:1.5px solid #AEBCCB;border-radius:10px;background:#fff;text-align:left;cursor:pointer;font:inherit;color:var(--navy);position:relative}
 .slot:hover:not(:disabled){border-color:var(--navy)}
-.slot b{display:block;font:800 24px/1.05 var(--display)}
+.slot b{display:block;font:800 22px/1.05 var(--display)}
 .slot span{font-size:14px;color:var(--muted)}
 .slot:disabled{background:var(--ice);border-style:dashed;cursor:not-allowed}
 .slot:disabled b{color:#8C9AB0;text-decoration:line-through;text-decoration-thickness:2px}
 .slot[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
 .slot[aria-pressed="true"] span{color:#B9C5DD}
-.slot[aria-pressed="true"]::after{content:"";position:absolute;right:14px;top:16px;width:12px;height:7px;border:solid #fff;border-width:0 0 3px 3px;transform:rotate(-45deg)}
-.picked-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
-.picked-list button{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;border:1px solid var(--navy);background:#fff;font:600 14px var(--body);color:var(--navy);cursor:pointer}
+.slot[aria-pressed="true"]::after{content:"";position:absolute;right:12px;top:14px;width:12px;height:7px;border:solid #fff;border-width:0 0 3px 3px;transform:rotate(-45deg)}
+.picked-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.picked-list button{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;border:1px solid var(--navy);background:#fff;font:600 14px var(--body);color:var(--navy);cursor:pointer}
 .picked-list button::after{content:"×";font-size:17px;line-height:1;color:var(--muted)}
-.tz{font-size:14px;color:var(--muted);margin-top:14px}
-
-.check-row{display:grid;grid-template-columns:22px 1fr;gap:14px;align-items:start;padding:14px 0;border-bottom:1px solid var(--ice);cursor:pointer}
+.tz{font-size:14px;color:var(--muted);margin-top:10px}
+.check-row{display:grid;grid-template-columns:22px 1fr;gap:12px;align-items:start;padding:10px 0;cursor:pointer}
 .check-row input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--blue)}
 .check-row b{display:block}
 .check-row span{color:var(--muted);font-size:15px}
 
-.step-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:32px;padding-top:24px;border-top:1px solid var(--paint)}
+.review{display:grid;margin:0 0 20px;background:var(--ice);border-radius:10px;padding:6px 16px}
+.review > div{display:grid;grid-template-columns:110px 1fr auto;gap:14px;padding:10px 0;border-bottom:1px solid #DCE4EA;align-items:baseline;font-size:15px}
+.review > div:last-child{border-bottom:none}
+.review dt{font-weight:700;color:var(--muted)}
+.review dd{margin:0}
+.review button{background:none;border:none;color:var(--blue);font:600 14px var(--body);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+@media (max-width:600px){.review > div{grid-template-columns:1fr auto;gap:2px 10px}.review dt{grid-column:1/-1}}
+.step-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:28px;padding-top:20px;border-top:1px solid var(--paint)}
 .step-nav .right{display:flex;gap:10px;margin-left:auto}
 
-.review{display:grid;margin:0}
-.review > div{display:grid;grid-template-columns:140px 1fr auto;gap:18px;padding:15px 0;border-bottom:1px solid var(--ice);align-items:baseline}
-.review dt{font-weight:700;font-size:15px;color:var(--muted)}
-.review dd{margin:0}
-.review button{background:none;border:none;color:var(--blue);font:600 15px var(--body);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-@media (max-width:600px){.review > div{grid-template-columns:1fr auto}.review dt{grid-column:1/-1}}
-
-.summary{position:sticky;top:96px;background:var(--navy);color:#fff;border-radius:var(--r-panel);padding:28px}
-.summary h3{color:#fff;font-size:30px;margin-bottom:16px}
+.summary{position:sticky;top:96px;background:var(--navy);color:#fff;border-radius:var(--r-panel);padding:24px}
+.summary h3{color:#fff;font-size:28px;margin-bottom:12px}
 .summary dl{margin:0;display:grid}
-.summary dl > div{padding:12px 0;border-top:1px solid rgba(255,255,255,.14)}
+.summary dl > div{padding:10px 0;border-top:1px solid rgba(255,255,255,.14)}
 .summary dt{font-size:13px;color:#9FB0D0;font-weight:600}
 .summary dd{margin:2px 0 0;font-size:16px;line-height:1.4}
 .summary dd.empty{color:#6F80A3}
-.summary .note{margin-top:16px;font-size:14px;color:#B9C5DD;line-height:1.45}
-@media (max-width:980px){.summary{position:static}}
-@media (max-width:600px){.summary.is-empty{display:none}.summary dl > div.unset{display:none}.summary .note{display:none}.summary{padding:22px}.summary h3{font-size:26px;margin-bottom:8px}}
+.summary .price-line dd{font:800 26px/1.1 var(--display)}
+@media (max-width:980px){.summary{display:none}}
 
 .done-wrap{display:none}
 .done-wrap.show{display:block}
-.done-head{display:flex;gap:18px;align-items:center;margin-bottom:12px}
-.done-head .puck{width:56px;height:56px;border-radius:50%;background:var(--navy);display:grid;place-items:center;flex:none}
-.done-head .puck svg{width:28px;height:28px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.done-head h3{font-size:44px}
-@media (max-width:600px){.done-head h3{font-size:36px}.done-head .puck{width:46px;height:46px}}
-.next{list-style:none;counter-reset:n;margin:28px 0 0;padding:0}
-.next li{counter-increment:n;display:grid;grid-template-columns:48px 1fr;gap:14px;padding:16px 0;border-top:1px solid var(--ice)}
-.next li::before{content:counter(n);font:800 34px/1 var(--display);color:var(--red)}
+.done-head{display:flex;gap:16px;align-items:center;margin-bottom:10px}
+.done-head .puck{width:52px;height:52px;border-radius:50%;background:var(--navy);display:grid;place-items:center;flex:none}
+.done-head .puck svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.done-head h3{font-size:40px;margin:0}
+.next{list-style:none;counter-reset:n;margin:22px 0 0;padding:0}
+.next li{counter-increment:n;display:grid;grid-template-columns:40px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--ice)}
+.next li::before{content:counter(n);font:800 30px/1 var(--display);color:var(--red)}
 .next b{display:block}
-.next span{color:var(--muted);font-size:16px}
-.req-id{font-size:15px;color:var(--muted);margin-top:20px}
+.next span{color:var(--muted);font-size:15px}
+.req-id{font-size:15px;color:var(--muted);margin-top:16px}
 
+/* Meet the coach */
+.coach-band{background:var(--navy);color:#fff;border-radius:var(--r-big);margin:var(--sec) 16px 0;padding:64px 0}
+.coach-band h2,.coach-band h3{color:#fff}
+.coach-top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:center}
+.coach-band .pic{--edge:#03040b}
+.coach-bio{color:#C8D3E8;font-size:18px;margin-top:16px;max-width:56ch}
+.creds{list-style:none;margin:24px 0 0;padding:20px 0 0;border-top:1px solid rgba(255,255,255,.18);display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.creds b{display:block;font:800 26px/1 var(--display);color:#fff;margin-bottom:4px}
+.creds span{font-size:14px;line-height:1.35;color:#9FB0D0}
+.career-wrap{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px;align-items:center;margin-top:56px;padding-top:48px;border-top:1px solid rgba(255,255,255,.14)}
+.career-wrap .pic{--edge:#605f5e}
+.career-wrap h3{font-size:36px;margin-bottom:22px}
+.career{list-style:none;margin:0;padding:0;position:relative}
+.career::before{content:"";position:absolute;left:7px;top:8px;bottom:8px;width:2px;background:rgba(159,187,245,.35)}
+.career li{position:relative;padding:0 0 18px 34px}
+.career li:last-child{padding-bottom:0}
+.career li::before{content:"";position:absolute;left:0;top:4px;width:16px;height:16px;border-radius:50%;background:var(--navy);border:3px solid #9FBBF5}
+.career li.now::before{background:var(--red);border-color:var(--red)}
+.career b{display:block;font:800 22px/1.05 var(--display);color:#fff}
+.career span{display:block;font-size:14px;color:#9FB0D0;margin-top:2px}
+@media (max-width:900px){
+  .coach-band{padding:40px 0;margin:var(--sec) 8px 0}
+  .coach-top,.career-wrap{grid-template-columns:1fr;gap:24px}
+  .coach-top .pic,.career-wrap .pic{max-width:420px}
+  .career-wrap{margin-top:36px;padding-top:32px}
+  .career-wrap .pic{order:-1}
+}
+
+/* FAQ */
 .faq{border-top:2px solid var(--navy)}
 .faq details{border-bottom:1px solid var(--paint)}
-.faq summary{list-style:none;cursor:pointer;padding:22px 44px 22px 0;position:relative;font-weight:700;font-size:19px}
+.faq summary{list-style:none;cursor:pointer;padding:18px 44px 18px 0;position:relative;font-weight:700;font-size:18px}
 .faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"";position:absolute;right:6px;top:50%;width:14px;height:14px;margin-top:-10px;border:solid var(--navy);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .2s}
+.faq summary::after{content:"";position:absolute;right:6px;top:50%;width:13px;height:13px;margin-top:-9px;border:solid var(--navy);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .2s}
 .faq details[open] summary::after{transform:rotate(-135deg);margin-top:-2px}
-.faq details p{padding:0 0 24px;color:var(--muted);max-width:68ch}
+.faq details p{padding:0 0 20px;color:var(--muted);max-width:68ch}
 
-.site-foot{background:var(--navy);color:#B9C5DD;padding:60px 0 40px;margin-top:40px}
-.foot-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:32px;align-items:flex-start}
+.site-foot{background:var(--navy);color:#B9C5DD;padding:52px 0 36px;margin-top:var(--sec)}
+.foot-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:28px;align-items:flex-start}
 .site-foot .logo{color:#fff}
-.site-foot .logo svg{height:60px}
+.site-foot .logo svg{height:56px}
 .site-foot a{color:#fff}
-.foot-cols{display:flex;gap:56px;flex-wrap:wrap;font-size:16px}
+.foot-cols{display:flex;gap:48px;flex-wrap:wrap;font-size:16px}
 .foot-cols b{display:block;color:#fff;margin-bottom:6px}
-.legal{margin-top:44px;padding-top:24px;border-top:1px solid rgba(255,255,255,.14);font-size:14px}
-@media (max-width:600px){.foot-cols a{display:inline-block;padding:6px 0}}
+.legal{margin-top:36px;padding-top:20px;border-top:1px solid rgba(255,255,255,.14);font-size:14px}
 
 .mobile-cta{display:none}
-@media (max-width:700px){
-  .mobile-cta{display:flex;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:30;box-shadow:0 8px 24px rgba(13,27,61,.35);transition:transform .25s,opacity .25s}
-  .mobile-cta.hide{transform:translateY(120%);opacity:0;pointer-events:none}
-  .nav .btn{display:none}
-  .site-foot{padding-bottom:104px}
-}
-.toast{visibility:hidden;white-space:nowrap;position:fixed;left:50%;bottom:24px;transform:translate(-50%,140%);background:var(--navy);color:#fff;padding:14px 22px;border-radius:999px;font-weight:600;z-index:60;transition:transform .3s}
+.toast{visibility:hidden;white-space:nowrap;position:fixed;left:50%;bottom:24px;transform:translate(-50%,140%);background:var(--navy);color:#fff;padding:12px 20px;border-radius:999px;font-weight:600;z-index:60;transition:transform .3s}
 .toast.show{visibility:visible;transform:translate(-50%,0)}
+
+/* ---------- Phones: smaller and tighter ---------- */
+@media (max-width:700px){
+  :root{--sec:52px;--head:60px}
+  body{font-size:16px}
+  .wrap{padding:0 18px}
+  .logo svg{height:34px}
+  .nav .btn{display:none}
+  h2{font-size:34px}
+  .lede{font-size:16px}
+  .section-head{gap:8px;margin-bottom:20px}
+  .hero h1{font-size:60px}
+  .hero .lede{margin-top:14px}
+  .hero-actions{margin-top:20px;gap:10px}
+  .hero-actions .btn{min-height:46px;padding:0 20px;font-size:16px}
+  .hero-cred{margin-top:22px;font-size:14px}
+  .hero-pic{max-width:300px}
+  .players .pic{max-width:360px}
+  .coach-top .pic,.career-wrap .pic{max-width:300px}
+  .coach-band{padding:32px 0}
+  .facts{font-size:14px;gap:6px 16px}
+  .track{padding:18px}
+  .track h3{font-size:28px}
+  .panel{padding:22px 18px}
+  .step h3{font-size:30px;margin-bottom:16px}
+  fieldset{margin-bottom:20px}
+  .choice .tile{padding:12px 14px}
+  .coach-bio{font-size:16px}
+  .creds{grid-template-columns:1fr;gap:12px}
+  .career-wrap h3{font-size:30px}
+  .faq summary{font-size:16px;padding:15px 40px 15px 0}
+  .site-foot .logo svg{height:44px}
+  .site-foot{padding:40px 0 92px}
+  .mobile-cta{display:flex;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:30;min-height:46px;padding:0 28px;font-size:16px;box-shadow:0 8px 24px rgba(13,27,61,.35);transition:transform .25s,opacity .25s}
+  .mobile-cta.hide{transform:translate(-50%,140%);opacity:0;pointer-events:none}
+  .toast{bottom:76px}
+}
 </style>
 </head>
 <body>
@@ -376,137 +372,81 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
     <a class="logo" href="#top" aria-label="Skate With Blake, home"><svg viewBox="0 0 300 92" aria-hidden="true"><use href="#logo"/></svg></a>
     <nav class="nav" aria-label="Main">
       <a href="#lessons">Lessons</a>
-      <a href="#players">Adults &amp; youth</a>
-      <a href="#coach">About Blake</a>
+      <a href="#players">Adult &amp; Youth</a>
+      <a href="#coach">Meet the Coach</a>
       <a href="#faq">FAQ</a>
-      <a class="btn btn-red" href="#book">Request a lesson</a>
+      <a class="btn btn-red" href="#book">Book a Lesson</a>
     </nav>
   </div>
 </header>
 
 <main>
 <section class="hero">
-  <figure class="hero-photo">
-    <img src="images/blake-hero.jpg" alt="Chris Blake skating with the puck at a Children's Health StarCenter rink" fetchpriority="high">
-  </figure>
-  <div class="wrap">
-    <div class="hero-copy">
+  <div class="wrap hero-grid">
+    <div>
       <h1><span>Skate</span><span>with</span><span>Blake.</span></h1>
-      <p class="lede">Private and small-group hockey lessons with Coach Chris Blake at StarCenter Northlake. For adult league and youth players at every level.</p>
+      <p class="lede">Private and small-group hockey lessons with Coach Chris Blake at StarCenter Northlake, for adult league and youth players at every level.</p>
       <div class="hero-actions">
-        <a class="btn btn-red" href="#book">Request a lesson</a>
-        <a class="btn btn-line" href="#lessons">See lesson options</a>
+        <a class="btn btn-red" href="#book">Book a Lesson</a>
+        <a class="btn btn-line" href="#coach">Meet the Coach</a>
       </div>
       <p class="hero-cred">Former pro. AAA, NAHL and University of Oklahoma alum. USA Hockey certified coach.</p>
     </div>
+    <figure class="pic hero-pic">
+      <img src="images/blake-vipers.jpg" width="682" height="1024" alt="Chris Blake carrying the puck in a green Vipers jersey" fetchpriority="high">
+    </figure>
   </div>
 </section>
 
-<section class="section" id="lessons" style="padding-top:24px">
+<section class="section" id="lessons" style="padding-top:0">
   <div class="wrap">
-    <div class="section-head">
-      <h2>Pick how you want to train.</h2>
-      <p class="lede">Every lesson is at StarCenter Northlake. You pick the times that work, and Blake confirms.</p>
-    </div>
-    <div class="formats">
-      <article class="format">
-        <h3>Private lesson</h3>
-        <p class="who">1 player</p>
-        <p>One-on-one time with Blake, built around what you want to work on.</p>
-        <p class="rate" data-rate="private"></p>
-      </article>
-      <article class="format">
-        <h3>Small group</h3>
-        <p class="who">2 to 4 players</p>
-        <p>Bring your friends, or Blake matches you with players at your level.</p>
-        <p class="rate" data-rate="group"></p>
-      </article>
-    </div>
-    <p class="where">StarCenter Multisport Northlake, 13850 Chadwick Pkwy, Northlake, TX. <a href="https://maps.google.com/?q=13850+Chadwick+Pkwy+Northlake+TX+76262">Open in Maps</a></p>
+    <div class="section-head"><h2>Lesson Options</h2></div>
+    <div class="prices" id="prices"></div>
+    <p class="facts"><span>60-minute sessions</span><span>Ice included</span><span>StarCenter Northlake only</span></p>
   </div>
 </section>
 
-<section class="section" id="players" style="padding-top:24px">
+<section class="section" id="players">
   <div class="wrap">
     <div class="section-head">
-      <h2>Adults &amp; youth.</h2>
-      <p class="lede">Booked separately. Adults train with adults, kids with kids, and small groups are matched by level.</p>
+      <h2>Adult &amp; Youth Lessons</h2>
+      <p class="lede">Booked separately. Players are grouped by age and skill level.</p>
     </div>
-    <div class="tracks">
-      <article class="track adult">
-                <figure class="photo">
-          <img src="images/blake-playing.jpg" alt="Chris Blake carrying the puck in a game" onerror="this.parentElement.classList.add('missing')">
-          <figcaption class="ph"><span><b>Adult lessons</b>Blake's playing photo goes here</span></figcaption>
-        </figure>
-        <div class="track-body">
-          <h3>Adult lessons</h3>
+    <div class="players">
+      <figure class="pic">
+        <img src="images/blake-selects.jpg" width="1246" height="1263" alt="Chris Blake skating with the puck in a white Dallas Selects jersey" loading="lazy">
+      </figure>
+      <div class="tracks">
+        <article class="track">
+          <h3>Adult</h3>
           <p class="ages">18 and over</p>
-          <ul class="lv">
-            <li><b>E League</b><span>New or coming back. Edges, stops, puck confidence.</span></li>
-            <li><b>D League</b><span>Pace, passing under pressure, positioning.</span></li>
-            <li><b>C League+</b><span>Shot release, gap control, reading the play.</span></li>
-          </ul>
-          <a class="btn btn-line" href="#book" data-track="adult">Request an adult lesson</a>
-        </div>
-      </article>
-      <article class="track youth">
-        <figure class="photo">
-          <img src="images/blake-illustration.webp" alt="Illustration of Coach Blake skating with the puck, made from one of his game photos" loading="lazy" onerror="this.parentElement.classList.add('missing')">
-          <figcaption class="ph"><span><b>Youth lessons</b>Cartoon goes here</span></figcaption>
-        </figure>
-        <div class="track-body">
-          <h3>Youth lessons</h3>
-          <p class="ages">Under 18, booked by a parent or guardian</p>
-          <ul class="lv">
-            <li><b>Learn to play</b><span>Skating posture, balance and first puck skills.</span></li>
-            <li><b>Rec / house</b><span>Building the base and confidence in games.</span></li>
-            <li><b>Travel &amp; HS</b><span>Sharper edges, faster hands, tryout prep.</span></li>
-          </ul>
-          <a class="btn btn-line" href="#book" data-track="youth">Request a youth lesson</a>
-        </div>
-      </article>
+          <ul class="lv" id="lvAdult"></ul>
+          <a class="btn btn-line" href="#book" data-track="adult">Book adult lesson</a>
+        </article>
+        <article class="track">
+          <h3>Youth</h3>
+          <p class="ages">Under 18</p>
+          <ul class="lv" id="lvYouth"></ul>
+          <a class="btn btn-line" href="#book" data-track="youth">Book youth lesson</a>
+        </article>
+      </div>
     </div>
   </div>
 </section>
 
-<section class="coach-band" id="coach" aria-labelledby="coachTitle">
-  <div class="seven-clip" aria-hidden="true"><span class="seven">7</span></div>
-  <div class="wrap coach">
-    <div class="coach-art">
-      <img src="images/blake-telaviv-cutout.webp" alt="Chris Blake carrying the puck for Hockey Club Tel Aviv, wearing number 7">
-    </div>
-    <div class="coach-copy">
-      <h2 id="coachTitle">Meet Coach Blake.</h2>
-      <p class="coach-bio">Chris Blake grew up in Kansas City, Missouri and played junior, college and seven years of pro hockey overseas. Now he coaches players of every age and level at Northlake, focusing on skating, skill development, confidence and making the game more fun.</p>
-      <ol class="career" aria-label="Chris Blake's hockey career">
-        <li><b>Russell Stover Stars</b><span>AAA, Kansas City</span></li>
-        <li><b>Albert Lea Thunder</b><span>NAHL juniors</span></li>
-        <li><b>University of Oklahoma</b><span>College hockey</span></li>
-        <li><b>Seven years pro</b><span>Overseas, including Hockey Club Tel Aviv</span></li>
-        <li class="now"><b>Skate With Blake</b><span>Coaching at StarCenter Northlake</span></li>
-      </ol>
-      <p class="cert"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 15.5 6.6 18.5l1.2-6L3.3 8.3l6.1-.7z"/></svg>USA Hockey certified coach, Level 1 and U13+</p>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="skills" style="padding-top:24px">
+<section class="section" id="skills">
   <div class="wrap">
-    <div class="section-head">
-      <h2>What we work on.</h2>
-      <p class="lede">Pick up to three when you book. Blake plans the lesson around them.</p>
-    </div>
+    <div class="section-head"><h2>What We Work On</h2></div>
     <ul class="skills" id="skillsList"></ul>
   </div>
 </section>
 
-<section class="book" id="book" aria-labelledby="bookTitle">
+<section class="section" id="book" aria-labelledby="bookTitle">
   <div class="wrap">
-    <div class="section-head" style="margin-bottom:0">
-      <h2 id="bookTitle">Request a lesson.</h2>
-      <p class="lede">About two minutes. Nothing is charged here: Blake confirms your time first, then sends Zelle or Venmo details.</p>
+    <div class="section-head">
+      <h2 id="bookTitle">Book a Lesson</h2>
+      <p class="lede">Send a request and Blake confirms your time. Payment is by Zelle or Venmo after he confirms.</p>
     </div>
-
     <div class="book-shell">
       <div>
         <ol class="stepper" id="stepper" aria-label="Booking steps"></ol>
@@ -516,10 +456,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
           <!-- 1 Lesson -->
           <section class="step" data-step="1" aria-labelledby="s1h">
             <h3 id="s1h" tabindex="-1">Choose your lesson</h3>
-            <p class="hint">Adults and youth are booked separately.</p>
             <fieldset id="f-track">
-              <legend>Who's the lesson for?</legend>
-              <div class="choices cols2 big">
+              <legend>Who's it for?</legend>
+              <div class="choices cols2">
                 <label class="choice"><input type="radio" name="track" value="adult"><span class="tile"><span class="box"></span><span><b>Adult</b><span>18 and over</span></span></span></label>
                 <label class="choice"><input type="radio" name="track" value="youth"><span class="tile"><span class="box"></span><span><b>Youth</b><span>Under 18, booked by a parent</span></span></span></label>
               </div>
@@ -527,22 +466,26 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
             </fieldset>
             <fieldset id="f-format">
               <legend>Lesson type</legend>
-              <div class="choices cols2">
-                <label class="choice"><input type="radio" name="format" value="private"><span class="tile"><span class="box"></span><span><b>Private</b><span>1 player, just you and Blake</span></span></span></label>
-                <label class="choice"><input type="radio" name="format" value="group"><span class="tile"><span class="box"></span><span><b>Small group</b><span>2 to 4 players</span></span></span></label>
-              </div>
-              <p class="err">Choose private or small group.</p>
+              <div class="choices cols3" id="formatChoices"></div>
+              <p class="err">Choose a lesson type.</p>
+              <p class="total" id="priceTotal" hidden></p>
             </fieldset>
             <fieldset id="f-groupType" hidden>
-              <legend>Who's in your group?</legend>
+              <legend>Who's joining you?</legend>
               <div class="choices cols2">
-                <label class="choice"><input type="radio" name="groupType" value="friends"><span class="tile"><span class="box"></span><span><b>I'm bringing friends</b><span>Add their names in the next step</span></span></span></label>
-                <label class="choice"><input type="radio" name="groupType" value="match"><span class="tile"><span class="box"></span><span><b>Match me</b><span>Blake groups you with players at your level</span></span></span></label>
+                <label class="choice"><input type="radio" name="groupType" value="friends"><span class="tile"><span class="box"></span><span><b>I'm bringing friends</b><span>Teammates, siblings or friends</span></span></span></label>
+                <label class="choice"><input type="radio" name="groupType" value="match"><span class="tile"><span class="box"></span><span><b>Match me</b><span>Blake pairs you with players at your level</span></span></span></label>
               </div>
-              <div class="reveal field" id="friendsCountWrap" hidden>
-                <label for="friendsCount">How many friends are coming?</label>
-                <select id="friendsCount" name="friendsCount"><option value="1">1 friend</option><option value="2">2 friends</option><option value="3">3 friends</option></select>
-                <label class="check-row" style="border:none;padding-bottom:0"><input type="checkbox" name="openToMore" id="openToMore"><span><b>Open to more players</b><span>Blake can add players at your level to fill the group.</span></span></label>
+              <div class="reveal" id="friendsWrap" hidden>
+                <div class="field" id="f-groupSize" hidden>
+                  <label for="groupSize">Players in your group, including you</label>
+                  <select id="groupSize" name="groupSize"><option value="3">3 players</option><option value="4">4 players</option></select>
+                </div>
+                <div class="field" id="f-friendNames">
+                  <label for="friendNames" data-friends-label>Friend's name</label>
+                  <input type="text" id="friendNames" name="friendNames" placeholder="e.g. Sam Ortiz">
+                  <p class="err">Add your friends' names.</p>
+                </div>
               </div>
               <p class="err">Choose friends or match.</p>
             </fieldset>
@@ -551,76 +494,60 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
           <!-- 2 Player -->
           <section class="step" data-step="2" aria-labelledby="s2h">
             <h3 id="s2h" tabindex="-1" data-player-title>About you</h3>
-            <p class="hint" data-player-hint>This shapes the lesson plan.</p>
-            <fieldset>
-              <legend class="sr-only">Player</legend>
-              <div class="grid2">
-                <div class="field" id="f-playerFirst"><label for="playerFirst">First name</label><input type="text" id="playerFirst" name="playerFirst" autocomplete="given-name"><p class="err">Enter a first name.</p></div>
-                <div class="field" id="f-playerLast"><label for="playerLast">Last name</label><input type="text" id="playerLast" name="playerLast" autocomplete="family-name"><p class="err">Enter a last name.</p></div>
-                <div class="field" id="f-playerAge" data-youth-only><label for="playerAge">Age</label><input type="number" id="playerAge" name="playerAge" min="4" max="17" inputmode="numeric"><p class="err">Enter an age from 4 to 17.</p></div>
-              </div>
-            </fieldset>
+            <div class="grid2" style="margin-bottom:20px">
+              <div class="field" id="f-playerFirst"><label for="playerFirst">First name</label><input type="text" id="playerFirst" name="playerFirst" autocomplete="given-name"><p class="err">Enter a first name.</p></div>
+              <div class="field" id="f-playerLast"><label for="playerLast">Last name</label><input type="text" id="playerLast" name="playerLast" autocomplete="family-name"><p class="err">Enter a last name.</p></div>
+              <div class="field" id="f-playerAge" data-youth-only><label for="playerAge">Age</label><input type="number" id="playerAge" name="playerAge" min="4" max="17" inputmode="numeric"><p class="err">Enter an age from 4 to 17.</p></div>
+            </div>
             <fieldset id="f-level">
               <legend>Playing level</legend>
               <div class="choices cols2" id="levelChoices"></div>
-              <p class="err">Choose the level that fits best.</p>
-              <div class="field" id="f-travelAge" style="margin-top:14px" hidden>
+              <p class="err">Choose a level.</p>
+              <div class="field" id="f-travelAge" style="margin-top:12px" hidden>
                 <label for="travelAge">Travel age group</label>
                 <select id="travelAge" name="travelAge"><option value="">Select</option></select>
                 <p class="err">Choose the age group.</p>
               </div>
             </fieldset>
-            <div class="grid2" style="margin-bottom:8px">
-              <fieldset style="margin:0">
-                <legend>Position <span class="opt">(optional)</span></legend>
+            <div class="grid2">
+              <fieldset id="f-position" style="margin:0">
+                <legend>Position</legend>
                 <div class="choices inline">
                   <label class="choice"><input type="radio" name="position" value="Forward"><span class="tile"><span class="box"></span><b>Forward</b></span></label>
                   <label class="choice"><input type="radio" name="position" value="Defense"><span class="tile"><span class="box"></span><b>Defense</b></span></label>
                   <label class="choice"><input type="radio" name="position" value="Not sure"><span class="tile"><span class="box"></span><b>Not sure</b></span></label>
                 </div>
+                <p class="err">Choose a position.</p>
               </fieldset>
-              <fieldset style="margin:0">
-                <legend>Shoots <span class="opt">(optional)</span></legend>
+              <fieldset id="f-shoots" style="margin:0">
+                <legend>Shoots</legend>
                 <div class="choices inline">
                   <label class="choice"><input type="radio" name="shoots" value="Left"><span class="tile"><span class="box"></span><b>Left</b></span></label>
                   <label class="choice"><input type="radio" name="shoots" value="Right"><span class="tile"><span class="box"></span><b>Right</b></span></label>
                 </div>
+                <p class="err">Choose a shooting hand.</p>
               </fieldset>
             </div>
-            <div id="friends"></div>
           </section>
 
-          <!-- 3 Focus -->
+          <!-- 3 Skills & times -->
           <section class="step" data-step="3" aria-labelledby="s3h">
-            <h3 id="s3h" tabindex="-1">What should the lesson focus on?</h3>
-            <p class="hint">Pick up to three.</p>
+            <h3 id="s3h" tabindex="-1">Skills and availability</h3>
             <fieldset id="f-skills">
-              <legend class="sr-only">Focus areas, up to three</legend>
+              <legend>Skills to work on <span class="opt">(up to 3)</span></legend>
               <p class="counter" id="skillCounter" aria-live="polite"><b>0</b> of 3 picked</p>
-              <div class="choices cols2" id="skillChoices"></div>
-              <p class="err">Pick at least one.</p>
+              <div class="choices inline" id="skillChoices"></div>
+              <p class="err">Pick at least one skill.</p>
             </fieldset>
-            <div class="field">
-              <label for="goal">Anything specific? <span class="opt">(optional)</span></label>
-              <textarea id="goal" name="goal" placeholder="e.g. I lose the puck when I turn up ice, or tryouts are in March."></textarea>
-            </div>
-          </section>
-
-          <!-- 4 Times -->
-          <section class="step" data-step="4" aria-labelledby="s4h">
-            <h3 id="s4h" tabindex="-1">Pick every time that works</h3>
-            <p class="hint" data-times-hint>Blake confirms one of them.</p>
-            <div id="f-times">
+            <fieldset id="f-times" style="margin-bottom:8px">
+              <legend>Times that work <span class="opt" data-times-hint>(pick as many as you can)</span></legend>
               <div class="days" id="days" role="group" aria-label="Days with open lesson times"></div>
               <div class="slots" id="slots" role="group" aria-label="Lesson times"></div>
               <div class="picked-list" id="pickedList" aria-live="polite"></div>
-              <p class="tz">Times are Central, at StarCenter Northlake.</p>
+              <p class="tz">Central time, at StarCenter Northlake.</p>
               <p class="err" id="e-times">Pick at least one time, or tell Blake when you're free.</p>
-            </div>
-            <label class="check-row" style="margin-top:14px;border:none">
-              <input type="checkbox" id="noneWork" name="noneWork">
-              <span><b>None of these work</b><span>Tell Blake when you're usually free.</span></span>
-            </label>
+            </fieldset>
+            <label class="check-row"><input type="checkbox" id="noneWork" name="noneWork"><span><b>None of these work</b><span>Tell Blake when you're usually free.</span></span></label>
             <div class="field" id="f-availability" hidden>
               <label for="availability">When are you usually free?</label>
               <textarea id="availability" name="availability" placeholder="e.g. Weekday evenings after 5, or Saturday mornings."></textarea>
@@ -628,48 +555,15 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
             </div>
           </section>
 
-          <!-- 5 Contact -->
-          <section class="step" data-step="5" aria-labelledby="s5h">
-            <h3 id="s5h" tabindex="-1">How should Blake reach you?</h3>
-            <p class="hint" data-contact-hint>Blake confirms your lesson here.</p>
-            <fieldset>
-              <legend data-contact-legend>Your contact info</legend>
-              <div class="grid2">
-                <div class="field" id="f-contactName" data-youth-only><label for="contactName">Parent or guardian name</label><input type="text" id="contactName" name="contactName" autocomplete="name"><p class="err">Enter the parent or guardian's name.</p></div>
-                <div class="field" id="f-email"><label for="email">Email</label><input type="email" id="email" name="email" autocomplete="email"><p class="err">Enter an email like name@example.com.</p></div>
-                <div class="field" id="f-phone"><label for="phone">Mobile phone</label><input type="tel" id="phone" name="phone" autocomplete="tel" placeholder="(817) 555-0142"><p class="err">Enter a 10-digit phone number.</p></div>
-              </div>
-            </fieldset>
-            <div class="grid2" style="margin-bottom:28px">
-              <fieldset style="margin:0">
-                <legend>Best way to confirm</legend>
-                <div class="choices inline">
-                  <label class="choice"><input type="radio" name="contactPref" value="Text"><span class="tile"><span class="box"></span><b>Text</b></span></label>
-                  <label class="choice"><input type="radio" name="contactPref" value="Email"><span class="tile"><span class="box"></span><b>Email</b></span></label>
-                  <label class="choice"><input type="radio" name="contactPref" value="Call"><span class="tile"><span class="box"></span><b>Call</b></span></label>
-                </div>
-              </fieldset>
-              <fieldset style="margin:0">
-                <legend>You'll pay with</legend>
-                <div class="choices inline">
-                  <label class="choice"><input type="radio" name="payment" value="Zelle"><span class="tile"><span class="box"></span><b>Zelle</b></span></label>
-                  <label class="choice"><input type="radio" name="payment" value="Venmo"><span class="tile"><span class="box"></span><b>Venmo</b></span></label>
-                </div>
-              </fieldset>
+          <!-- 4 Contact -->
+          <section class="step" data-step="4" aria-labelledby="s4h">
+            <h3 id="s4h" tabindex="-1">Contact info</h3>
+            <div class="grid2" style="margin-bottom:20px">
+              <div class="field" id="f-contactName" data-youth-only><label for="contactName">Parent or guardian name</label><input type="text" id="contactName" name="contactName" autocomplete="name"><p class="err">Enter the parent or guardian's name.</p></div>
+              <div class="field" id="f-email"><label for="email">Email</label><input type="email" id="email" name="email" autocomplete="email"><p class="err">Enter an email like name@example.com.</p></div>
+              <div class="field" id="f-phone"><label for="phone">Mobile phone</label><input type="tel" id="phone" name="phone" autocomplete="tel" placeholder="(817) 555-0142"><p class="err">Enter a 10-digit phone number.</p></div>
+              <div class="field"><label for="notes">Notes <span class="opt">(optional)</span></label><input type="text" id="notes" name="notes" placeholder="Anything Blake should know"></div>
             </div>
-            <fieldset id="f-acks">
-              <legend>Before the lesson</legend>
-              <label class="check-row"><input type="checkbox" name="ackGear" id="ackGear"><span><b>Full gear, including a full cage or shield</b><span>Rink rule. No half shields.</span></span></label>
-              <label class="check-row"><input type="checkbox" name="ackWaiver" id="ackWaiver"><span><b data-waiver-title>I'll sign the rink waiver at the front desk</b><span data-waiver-sub>First lesson only.</span></span></label>
-              <p class="err">Check both boxes to continue.</p>
-            </fieldset>
-            <div class="field"><label for="notes">Anything else? <span class="opt">(optional)</span></label><input type="text" id="notes" name="notes" placeholder="Injuries, questions, anything"></div>
-          </section>
-
-          <!-- 6 Review -->
-          <section class="step" data-step="6" aria-labelledby="s6h">
-            <h3 id="s6h" tabindex="-1">Check your request</h3>
-            <p class="hint">Nothing is charged until Blake confirms.</p>
             <dl class="review" id="review"></dl>
             <p class="err" id="e-submit" role="alert"></p>
           </section>
@@ -690,33 +584,62 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
             <p class="lede" id="doneLede"></p>
             <ol class="next">
               <li><div><b id="doneStep1">Blake confirms your lesson</b><span id="doneContact"></span></div></li>
-              <li><div><b>You pay to hold the spot</b><span id="donePay"></span></div></li>
-              <li><div><b>Sign the waiver at the front desk</b><span>First lesson only. A parent signs for players under 18.</span></div></li>
-              <li><div><b>Hit the ice</b><span>StarCenter Northlake, 13850 Chadwick Pkwy. Full gear, full cage.</span></div></li>
+              <li><div><b>Pay to hold your spot</b><span>Zelle or Venmo details come with the confirmation.</span></div></li>
+              <li><div><b>Get on the ice</b><span>StarCenter Northlake, 13850 Chadwick Pkwy. Full gear with a full cage or shield.</span></div></li>
             </ol>
             <p class="req-id" id="reqId"></p>
-            <div style="margin-top:24px"><button type="button" class="btn btn-line" id="anotherBtn">Request another lesson</button></div>
+            <div style="margin-top:20px"><button type="button" class="btn btn-line" id="anotherBtn">Book another lesson</button></div>
           </div>
         </form>
       </div>
-
-      <aside class="summary is-empty" aria-label="Your request so far">
+      <aside class="summary" aria-label="Your request so far">
         <h3>Your request</h3>
         <dl id="summary"></dl>
-        <p class="note">Your answers save on this device, so you can finish later.</p>
       </aside>
     </div>
   </div>
 </section>
 
-<section class="section" id="faq" style="padding-top:24px">
+<section class="coach-band" id="coach" aria-labelledby="coachTitle">
   <div class="wrap">
-    <div class="section-head"><h2>Questions.</h2><p class="lede">Anything else, add it to the notes when you book.</p></div>
+    <div class="coach-top">
+      <figure class="pic">
+        <img src="images/blake-coach.jpg" width="1085" height="1450" alt="Coach Chris Blake in a navy Skate With Blake quarter-zip" loading="lazy">
+      </figure>
+      <div>
+        <h2 id="coachTitle">Meet the Coach</h2>
+        <p class="coach-bio">Chris Blake grew up in Kansas City and played AAA, junior, college and seven years of pro hockey overseas. He has spent seven years as an HMI on-ice instructor and now coaches adults and kids at Northlake, with a focus on skating, skills and confidence.</p>
+        <ul class="creds">
+          <li><b>7 years pro</b><span>Playing overseas</span></li>
+          <li><b>7 years HMI</b><span>On-ice instructor</span></li>
+          <li><b>USA Hockey</b><span>Certified coach, Level 1 and U13+</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="career-wrap">
+      <div>
+        <h3>Playing experience</h3>
+        <ol class="career">
+          <li><b>Russell Stover Stars</b><span>AAA, Kansas City</span></li>
+          <li><b>Albert Lea Thunder</b><span>NAHL</span></li>
+          <li><b>University of Oklahoma</b><span>College hockey</span></li>
+          <li class="now"><b>Seven years pro</b><span>Overseas, including Hockey Club Tel Aviv</span></li>
+        </ol>
+      </div>
+      <figure class="pic">
+        <img src="images/blake-telaviv.jpg" width="682" height="1024" alt="Chris Blake carrying the puck for Hockey Club Tel Aviv in an arena" loading="lazy">
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="faq">
+  <div class="wrap">
+    <div class="section-head"><h2>FAQ</h2></div>
     <div class="faq">
-      <details><summary>How do small groups work?</summary><p>Bring up to three friends, or choose "Match me" and Blake groups you with players at the same level, adults with adults and kids with kids. Pick every time that works for you. The more times you pick, the faster he can build a group. You'll hear from him once it's set.</p></details>
-      <details><summary>How do I pay?</summary><p>Zelle or Venmo, after Blake confirms your lesson. Nothing is charged when you send a request.</p></details>
-      <details><summary>What should I bring?</summary><p>Full gear, including a helmet with a full cage or full shield (the rink doesn't allow half shields), your stick and water. Players under 18 need a parent-signed waiver at the front desk before their first lesson.</p></details>
-      <details><summary>What if I need to cancel?</summary><p>Let Blake know as early as you can. Ice is paid for in advance, so late cancellations may not be refundable. <!-- TODO(client): confirm cancellation policy --></p></details>
+      <details><summary>What should I bring?</summary><p>Full gear, including a helmet with a full cage or full shield (no half shields), your stick and water. Players under 18 need a parent-signed rink waiver at the front desk before their first lesson.</p></details>
+      <details><summary>How do I pay?</summary><p>By Zelle or Venmo after Blake confirms your lesson. Nothing is charged when you send a request.</p></details>
+      <details><summary>What if I need to cancel?</summary><p>Let Blake know as early as you can. Ice is paid for in advance, so late cancellations may not be refunded. <!-- TODO(client): confirm cancellation policy --></p></details>
     </div>
   </div>
 </section>
@@ -728,73 +651,71 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);bo
       <a class="logo" href="#top" aria-label="Skate With Blake, back to top"><svg viewBox="0 0 300 92" aria-hidden="true"><use href="#logo"/></svg></a>
       <div class="foot-cols">
         <div><b>Location</b>StarCenter Multisport Northlake<br>13850 Chadwick Pkwy<br>Northlake, TX 76262<br><a href="https://maps.google.com/?q=13850+Chadwick+Pkwy+Northlake+TX+76262">Open in Maps</a></div>
-        <div><b>Lessons</b><a href="#lessons">Lesson options</a><br><a href="#players">Adults &amp; youth</a><br><a href="#book">Request a lesson</a></div>
+        <div><b>Lessons</b><a href="#lessons">Lesson Options</a><br><a href="#book">Book a Lesson</a><br><a href="#coach">Meet the Coach</a></div>
       </div>
     </div>
     <p class="legal">© <span id="yr"></span> Skate With Blake. Independent instructor; not affiliated with the Dallas Stars or StarCenter.</p>
   </div>
 </footer>
 
-<a class="btn btn-red mobile-cta" id="mobileCta" href="#book">Request a lesson</a>
+<a class="btn btn-red mobile-cta" id="mobileCta" href="#book">Book a Lesson</a>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="data.js"></script>
 <script>
-const {CONFIG,LESSON_TYPES,LEVELS,TRAVEL_AGES,SKILLS,fmtTime,fmtDay,slotLabel,esc,parseYmd} = SWB;
-const $=(s,el=document)=>el.querySelector(s);
-const $$=(s,el=document)=>[...el.querySelectorAll(s)];
+const {CONFIG,LESSON_TYPES,lessonType,LEVELS,TRAVEL_AGES,SKILLS,fmtTime,fmtDay,slotLabel,esc,parseYmd}=SWB;
+const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("show"),1800)}
 $("#yr").textContent=new Date().getFullYear();
 
-/* Static content */
-$$("[data-rate]").forEach(el=>{const t=LESSON_TYPES.find(x=>x.id===el.dataset.rate);el.innerHTML=t.price!=null?`<b>$${t.price}</b> per player`:"Rate sent with your confirmation"});
+/* ---------- Static content from data.js ---------- */
+$("#prices").innerHTML=LESSON_TYPES.map(t=>`<article class="price"><h3>${t.name}</h3><p class="who">${t.players}</p><p class="amt">${t.priceLabel}<small>${t.per}</small></p></article>`).join("");
+const lvList=tr=>LEVELS.filter(l=>l.track===tr).map(l=>`<li><b>${l.short}</b><span>${l.desc}</span></li>`).join("");
+$("#lvAdult").innerHTML=lvList("adult");$("#lvYouth").innerHTML=lvList("youth");
 $("#skillsList").innerHTML=SKILLS.map(s=>`<li><b>${s.name}</b><span>${s.desc}</span></li>`).join("");
-$("#skillChoices").innerHTML=SKILLS.map(s=>`<label class="choice"><input type="checkbox" name="skills" value="${s.id}"><span class="tile"><span class="box"></span><span><b>${s.name}</b><span>${s.desc}</span></span></span></label>`).join("");
+$("#formatChoices").innerHTML=LESSON_TYPES.map(t=>`<label class="choice"><input type="radio" name="format" value="${t.id}"><span class="tile"><span class="box"></span><span><b>${t.name}</b><span>${t.players}</span><span class="pr">${t.priceLabel}<small>${t.per}</small></span></span></span></label>`).join("");
+$("#skillChoices").innerHTML=SKILLS.map(s=>`<label class="choice"><input type="checkbox" name="skills" value="${s.id}"><span class="tile"><span class="box"></span><b>${s.name}</b></span></label>`).join("");
 $("#travelAge").innerHTML+=TRAVEL_AGES.map(a=>`<option>${a}</option>`).join("");
 
-/* State */
-const STEPS=["Lesson","Player","Focus","Times","Contact","Review"];
+/* ---------- State ---------- */
+const STEPS=["Lesson","Player","Skills & times","Contact"];
+const LAST=STEPS.length;
 const sessions=SWB.getSessions();
-const fresh=()=>({step:1,maxStep:1,track:"",format:"",groupType:"",friendsCount:"1",openToMore:false,
-  playerFirst:"",playerLast:"",playerAge:"",level:"",travelAge:"",position:"",shoots:"",friends:[],
-  skills:[],goal:"",times:[],activeDay:"",noneWork:false,availability:"",
-  contactName:"",email:"",phone:"",contactPref:"Text",payment:"Zelle",ackGear:false,ackWaiver:false,notes:""});
-let S={...fresh(),...SWB.load(CONFIG.draftKey,{})};
+const fresh=()=>({step:1,maxStep:1,track:"",format:"",groupType:"",groupSize:"3",friendNames:"",
+  playerFirst:"",playerLast:"",playerAge:"",level:"",travelAge:"",position:"",shoots:"",
+  skills:[],times:[],activeDay:"",noneWork:false,availability:"",contactName:"",email:"",phone:"",notes:""});
+let S={...fresh(),...SWB.load("swb-booking-draft-v3",{})};
 S.times=(S.times||[]).filter(id=>sessions.some(s=>s.id===id&&s.available));
-const save=()=>SWB.store(CONFIG.draftKey,S);
+if(S.step>LAST)S.step=1;
+const save=()=>SWB.store("swb-booking-draft-v3",S);
 const form=$("#bookingForm");
 const isYouth=()=>S.track==="youth";
-const friendsNeeded=()=>S.format==="group"&&S.groupType==="friends"?+S.friendsCount:0;
+const isShared=()=>S.format==="semi"||S.format==="group";
+const players=()=>S.format==="private"?1:S.format==="semi"?2:S.format==="group"?(S.groupType==="friends"?+S.groupSize:3):1;
+const friendsCount=()=>isShared()&&S.groupType==="friends"?players()-1:0;
 
-/* Stepper */
+/* ---------- Price display ---------- */
+function priceText(){
+  const t=lessonType(S.format);if(!t)return"";
+  if(t.id==="private")return`<b>$140</b> for a 60-minute private lesson, ice included.`;
+  if(t.id==="semi")return`<b>$90 per player</b> ($180 for two), 60 minutes, ice included.`;
+  return`<b>$75 per player</b>${S.groupType==="friends"?` ($${75*players()} for ${players()})`:""}, 60 minutes, ice included.`;
+}
+
+/* ---------- Stepper ---------- */
 function renderStepper(){
   $("#stepper").innerHTML=STEPS.map((n,i)=>{const k=i+1,cur=k===S.step,done=k<=S.maxStep&&!cur;
     return `<li><button type="button" data-goto="${k}" ${cur?'aria-current="step"':''} class="${done?"done":""}" ${k>S.maxStep?"disabled":""}><span class="n">${k}</span><span class="lbl">${n}</span></button></li>`}).join("");
 }
 $("#stepper").addEventListener("click",e=>{const b=e.target.closest("[data-goto]");if(b&&!b.disabled)goTo(+b.dataset.goto)});
 
-/* Levels for the chosen track */
 function renderLevels(){
   const list=LEVELS.filter(l=>l.track===(S.track||"adult"));
   if(S.level&&!list.some(l=>l.id===S.level))S.level="";
   $("#levelChoices").innerHTML=list.map(l=>`<label class="choice"><input type="radio" name="level" value="${l.id}" ${S.level===l.id?"checked":""}><span class="tile"><span class="box"></span><span><b>${l.name}</b><span>${l.desc}</span></span></span></label>`).join("");
 }
 
-/* Friends */
-function renderFriends(){
-  const n=friendsNeeded(); while(S.friends.length<n)S.friends.push({name:"",age:"",level:""}); S.friends.length=n;
-  const lv=LEVELS.filter(l=>l.track===(S.track||"adult"));
-  $("#friends").innerHTML=S.friends.map((f,i)=>`<div class="friend" data-friend="${i}">
-    <h4>Friend ${i+1}</h4>
-    <div class="${isYouth()?"grid3":"grid2"}">
-      <div class="field" id="f-fr${i}"><label for="fr${i}-name">Full name</label><input type="text" id="fr${i}-name" data-k="name" value="${esc(f.name)}"><p class="err">Enter your friend's name.</p></div>
-      ${isYouth()?`<div class="field"><label for="fr${i}-age">Age</label><input type="number" id="fr${i}-age" data-k="age" min="4" max="17" inputmode="numeric" value="${esc(f.age)}"></div>`:""}
-      <div class="field"><label for="fr${i}-level">Level</label><select id="fr${i}-level" data-k="level"><option value="">Select</option>${lv.map(l=>`<option value="${l.id}" ${f.level===l.id?"selected":""}>${l.short}</option>`).join("")}</select></div>
-    </div></div>`).join("");
-}
-$("#friends").addEventListener("input",e=>{const r=e.target.closest("[data-friend]");if(!r)return;S.friends[+r.dataset.friend][e.target.dataset.k]=e.target.value;save();renderSummary()});
-
-/* Times (multi-select) */
+/* ---------- Times ---------- */
 function renderDays(){
   const m=new Map();sessions.forEach(s=>{if(!m.has(s.date))m.set(s.date,[]);m.get(s.date).push(s)});
   if(!S.activeDay||!m.has(S.activeDay))S.activeDay=[...m.keys()].find(k=>m.get(k).some(s=>s.available))||[...m.keys()][0];
@@ -803,38 +724,36 @@ function renderDays(){
     return `<button type="button" class="day" data-day="${date}" aria-pressed="${date===S.activeDay}" aria-label="${fmtDay(date,{weekday:"long",month:"long",day:"numeric"})}, ${open} open${n?`, ${n} picked`:""}">
       <span class="dow">${d.toLocaleDateString("en-US",{weekday:"short"})}</span><span class="dnum">${d.getDate()}</span><span class="mon">${d.toLocaleDateString("en-US",{month:"short"})}</span>
       ${n?`<span class="picked">${n} picked</span>`:`<span class="open ${open?"":"none"}">${open?`${open} open`:"Full"}</span>`}</button>`}).join("");
-  $("#slots").innerHTML=sessions.filter(s=>s.date===S.activeDay).map(s=>`<button type="button" class="slot" data-slot="${s.id}" ${s.available?"":"disabled"} aria-pressed="${S.times.includes(s.id)}"><b>${fmtTime(s.start)}</b><span>${s.available?`until ${fmtTime(s.end)}`:"Booked"}</span></button>`).join("");
+  $("#slots").innerHTML=sessions.filter(s=>s.date===S.activeDay).map(s=>`<button type="button" class="slot" data-slot="${s.id}" ${s.available?"":"disabled"} aria-pressed="${S.times.includes(s.id)}"><b>${fmtTime(s.start)}</b><span>${s.available?`to ${fmtTime(s.end)}`:"Booked"}</span></button>`).join("");
   const picked=S.times.map(id=>sessions.find(s=>s.id===id)).filter(Boolean).sort((a,b)=>a.id<b.id?-1:1);
-  $("#pickedList").innerHTML=picked.length?picked.map(s=>`<button type="button" data-unpick="${s.id}" aria-label="Remove ${slotLabel(s)}">${fmtDay(s.date)}, ${fmtTime(s.start)}</button>`).join(""):"";
+  $("#pickedList").innerHTML=picked.map(s=>`<button type="button" data-unpick="${s.id}" aria-label="Remove ${slotLabel(s)}">${fmtDay(s.date)}, ${fmtTime(s.start)}</button>`).join("");
 }
 $("#days").addEventListener("click",e=>{const b=e.target.closest("[data-day]");if(b){S.activeDay=b.dataset.day;renderDays();save()}});
 $("#slots").addEventListener("click",e=>{const b=e.target.closest("[data-slot]");if(!b||b.disabled)return;const id=b.dataset.slot;
   S.times=S.times.includes(id)?S.times.filter(x=>x!==id):[...S.times,id];
   if(S.times.length){S.noneWork=false;$("#noneWork").checked=false}
-  clearErr("times");applyConditional();renderDays();renderSummary();save()});
+  setErr("times",false);applyConditional();renderDays();renderSummary();save()});
 $("#pickedList").addEventListener("click",e=>{const b=e.target.closest("[data-unpick]");if(b){S.times=S.times.filter(x=>x!==b.dataset.unpick);renderDays();renderSummary();save()}});
 
-/* Bind */
-const SIMPLE=["playerFirst","playerLast","playerAge","travelAge","goal","availability","contactName","email","phone","notes","friendsCount"];
-const RADIOS=["track","format","groupType","position","shoots","level","contactPref","payment"];
+/* ---------- Bind ---------- */
+const SIMPLE=["playerFirst","playerLast","playerAge","travelAge","availability","contactName","email","phone","notes","groupSize","friendNames"];
+const RADIOS=["track","format","groupType","position","shoots","level"];
 function hydrate(){
   SIMPLE.forEach(k=>{if(form.elements[k])form.elements[k].value=S[k]||""});
-  if(!S.friendsCount)S.friendsCount="1",form.elements.friendsCount.value="1";
+  if(!S.groupSize){S.groupSize="3";form.elements.groupSize.value="3"}
   renderLevels();
   RADIOS.forEach(k=>$$(`input[name="${k}"]`).forEach(r=>r.checked=r.value===S[k]));
   $$('input[name="skills"]').forEach(c=>c.checked=S.skills.includes(c.value));
-  ["noneWork","ackGear","ackWaiver","openToMore"].forEach(k=>$("#"+k).checked=!!S[k]);
-  applyConditional();renderFriends();renderSkillLimit();
+  $("#noneWork").checked=!!S.noneWork;
+  applyConditional();renderSkillLimit();
 }
 form.addEventListener("input",e=>{
   const t=e.target,n=t.name;if(!n)return;
   if(SIMPLE.includes(n))S[n]=t.value;
   if(t.type==="radio")S[n]=t.value;
   if(n==="skills"){S.skills=$$('input[name="skills"]:checked').map(c=>c.value);renderSkillLimit()}
-  if(["noneWork","ackGear","ackWaiver","openToMore"].includes(n))S[n]=t.checked;
-  if(n==="noneWork"&&t.checked){S.times=[];renderDays()}
-  if(n==="track"){renderLevels();S.friends=S.friends.map(f=>({...f,level:""}))}
-  if(["track","format","groupType","friendsCount"].includes(n))renderFriends();
+  if(n==="noneWork"){S.noneWork=t.checked;if(t.checked){S.times=[];renderDays()}}
+  if(n==="track")renderLevels();
   applyConditional();
   const f=t.closest(".field,fieldset");if(f)f.classList.remove("invalid");
   save();renderSummary();
@@ -842,162 +761,138 @@ form.addEventListener("input",e=>{
 function renderSkillLimit(){const n=S.skills.length;$("#skillCounter").innerHTML=`<b>${n}</b> of 3 picked`;$$('input[name="skills"]').forEach(c=>c.disabled=!c.checked&&n>=3)}
 function applyConditional(){
   const y=isYouth();
-  $("#f-groupType").hidden=S.format!=="group";
-  $("#friendsCountWrap").hidden=!(S.format==="group"&&S.groupType==="friends");
+  $("#f-groupType").hidden=!isShared();
+  $("#friendsWrap").hidden=!(isShared()&&S.groupType==="friends");
+  $("#f-groupSize").hidden=S.format!=="group";
+  $("[data-friends-label]").textContent=friendsCount()>1?`Friends' names (${friendsCount()})`:"Friend's name";
+  $("#friendNames").placeholder=friendsCount()>1?"e.g. Sam Ortiz, Leo Park":"e.g. Sam Ortiz";
+  const pt=$("#priceTotal");pt.hidden=!S.format;pt.innerHTML=priceText();
   $$("[data-youth-only]").forEach(el=>el.hidden=!y);
   $("#f-travelAge").hidden=S.level!=="travel";
   $("[data-player-title]").textContent=y?"About your player":"About you";
-  $("[data-player-hint]").textContent=friendsNeeded()?"Add yourself first, then your friends.":"This shapes the lesson plan.";
-  $("[data-times-hint]").textContent=S.format==="group"&&(S.groupType==="match"||S.openToMore)?"The more times you pick, the easier it is for Blake to match you with players at your level.":"Pick as many as you can. Blake confirms one of them.";
-  $("[data-contact-legend]").textContent=y?"Parent or guardian contact":"Your contact info";
-  $("[data-contact-hint]").textContent=y?"Blake confirms with the parent or guardian.":"Blake confirms your lesson here.";
-  $("[data-waiver-title]").textContent=y?"A parent will sign the rink waiver at the front desk":"I'll sign the rink waiver at the front desk";
+  $("[data-times-hint]").textContent=isShared()&&S.groupType==="match"?"(more times make matching easier)":"(pick as many as you can)";
   $("#f-availability").hidden=!S.noneWork;
 }
 $("#phone").addEventListener("blur",e=>{const d=e.target.value.replace(/\D/g,"").replace(/^1(?=\d{10}$)/,"");if(d.length===10){e.target.value=`(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`;S.phone=e.target.value;save()}});
 
-/* Validation */
+/* ---------- Validation ---------- */
 function setErr(id,on){const f=$("#f-"+id);if(f)f.classList.toggle("invalid",on);const e=$("#e-"+id);if(e)e.classList.toggle("show",on)}
-const clearErr=id=>setErr(id,false);
 const emailOk=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
 const phoneOk=v=>v.replace(/\D/g,"").replace(/^1/,"").length===10;
 function validate(step){
   const bad=[];const need=(id,ok)=>{setErr(id,!ok);if(!ok)bad.push(id)};
-  if(step===1){need("track",!!S.track);need("format",!!S.format);if(S.format==="group")need("groupType",!!S.groupType);else clearErr("groupType")}
-  if(step===2){
-    need("playerFirst",S.playerFirst.trim());need("playerLast",S.playerLast.trim());
-    if(isYouth())need("playerAge",+S.playerAge>=4&&+S.playerAge<=17);else clearErr("playerAge");
-    need("level",!!S.level);
-    if(S.level==="travel")need("travelAge",!!S.travelAge);else clearErr("travelAge");
-    S.friends.forEach((f,i)=>need(`fr${i}`,f.name.trim()));
-  }
-  if(step===3)need("skills",S.skills.length>0);
-  if(step===4){if(S.noneWork){clearErr("times");need("availability",S.availability.trim())}else{need("times",S.times.length>0);clearErr("availability")}}
-  if(step===5){if(isYouth())need("contactName",S.contactName.trim());else clearErr("contactName");need("email",emailOk(S.email));need("phone",phoneOk(S.phone));need("acks",S.ackGear&&S.ackWaiver)}
-  if(bad.length){const id=bad[0];(($("#"+id)||$(`#${id}-name`))||$("#f-"+id)?.querySelector("input,select,textarea,button"))?.focus();$("#stepAnnounce").textContent=`${bad.length} ${bad.length===1?"thing needs":"things need"} fixing.`}
+  if(step===1){need("track",!!S.track);need("format",!!S.format);
+    if(isShared()){need("groupType",!!S.groupType);if(S.groupType==="friends")need("friendNames",S.friendNames.trim());else setErr("friendNames",false)}else setErr("groupType",false)}
+  if(step===2){need("playerFirst",S.playerFirst.trim());need("playerLast",S.playerLast.trim());
+    if(isYouth())need("playerAge",+S.playerAge>=4&&+S.playerAge<=17);else setErr("playerAge",false);
+    need("level",!!S.level);if(S.level==="travel")need("travelAge",!!S.travelAge);else setErr("travelAge",false);
+    need("position",!!S.position);need("shoots",!!S.shoots)}
+  if(step===3){need("skills",S.skills.length>0);
+    if(S.noneWork){setErr("times",false);need("availability",S.availability.trim())}else{need("times",S.times.length>0);setErr("availability",false)}}
+  if(step===4){if(isYouth())need("contactName",S.contactName.trim());else setErr("contactName",false);need("email",emailOk(S.email));need("phone",phoneOk(S.phone))}
+  if(bad.length){const id=bad[0];($("#"+id)||$("#f-"+id)?.querySelector("input,select,textarea,button"))?.focus();$("#stepAnnounce").textContent=`${bad.length} ${bad.length===1?"thing needs":"things need"} fixing.`}
   return !bad.length;
 }
 
-/* Navigation */
+/* ---------- Navigation ---------- */
 function goTo(n,{focus=true}={}){
   $("#toast").classList.remove("show");
   S.step=n;S.maxStep=Math.max(S.maxStep,n);
   $$(".step").forEach(s=>s.classList.toggle("active",+s.dataset.step===n));
   $("#backBtn").style.visibility=n===1?"hidden":"visible";
-  $("#nextBtn").hidden=n===6;$("#sendBtn").hidden=n!==6;
-  if(n===4)renderDays();if(n===6)renderReview();
+  $("#nextBtn").hidden=n===LAST;$("#sendBtn").hidden=n!==LAST;
+  if(n===3)renderDays();if(n===LAST)renderReview();
   renderStepper();save();
-  $("#stepAnnounce").textContent=`Step ${n} of 6: ${STEPS[n-1]}`;
+  $("#stepAnnounce").textContent=`Step ${n} of ${LAST}: ${STEPS[n-1]}`;
   if(focus){$(`.step[data-step="${n}"] h3`)?.focus({preventScroll:true});
-    const top=$("#stepper").getBoundingClientRect().top+scrollY-$(".site-head").offsetHeight-12;
+    const top=$("#stepper").getBoundingClientRect().top+scrollY-$(".site-head").offsetHeight-10;
     if(Math.abs(scrollY-top)>8)scrollTo({top,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}
 }
 $("#nextBtn").addEventListener("click",()=>{if(validate(S.step))goTo(S.step+1)});
 $("#backBtn").addEventListener("click",()=>goTo(Math.max(1,S.step-1)));
-form.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.tagName==="INPUT"&&S.step<6){e.preventDefault();$("#nextBtn").click()}});
+form.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.tagName==="INPUT"&&S.step<LAST){e.preventDefault();$("#nextBtn").click()}});
 $$("[data-track]").forEach(a=>a.addEventListener("click",()=>{
-  if(S.track!==a.dataset.track){S.track=a.dataset.track;renderLevels();renderFriends();hydrate();renderSummary()}
+  if(S.track!==a.dataset.track){S.track=a.dataset.track;hydrate();renderSummary();save()}
   setTimeout(()=>goTo(1),0);
 }));
 
-/* Summary + review */
+/* ---------- Summary + review ---------- */
 const lvl=id=>LEVELS.find(l=>l.id===id);
 function lessonLine(){
-  if(!S.track&&!S.format)return"";
-  const t=S.track==="youth"?"Youth":S.track==="adult"?"Adult":"";
-  if(S.format==="private")return`${t} private lesson`.trim();
-  if(S.format==="group"){
-    if(S.groupType==="friends")return`${t} small group with ${S.friendsCount} friend${S.friendsCount==="1"?"":"s"}${S.openToMore?", open to more":""}`.trim();
-    if(S.groupType==="match")return`${t} small group, matched by level`.trim();
-    return`${t} small group`.trim();
-  }
-  return t;
+  const t=lessonType(S.format),tr=S.track==="youth"?"Youth":S.track==="adult"?"Adult":"";
+  if(!t)return tr;
+  let s=`${tr} ${t.name.toLowerCase()}`.trim();s=s.charAt(0).toUpperCase()+s.slice(1);
+  if(isShared()&&S.groupType==="friends")s+=`, with ${S.friendNames.trim()||"friends"}`;
+  if(isShared()&&S.groupType==="match")s+=", matched by level";
+  return s;
 }
-function playerLine(){const nm=[S.playerFirst,S.playerLast].filter(Boolean).join(" ");if(!nm)return"";return nm+(isYouth()&&S.playerAge?`, age ${S.playerAge}`:"")}
+function priceLine(){const t=lessonType(S.format);if(!t)return"";return t.id==="private"?"$140":`${t.priceLabel} per player`}
+function playerLine(){const nm=[S.playerFirst,S.playerLast].filter(Boolean).join(" ");return nm?nm+(isYouth()&&S.playerAge?`, age ${S.playerAge}`:""):""}
 function levelLine(){return S.level?lvl(S.level).name+(S.level==="travel"&&S.travelAge?` (${S.travelAge})`:""):""}
-function timesLine(){
-  if(S.noneWork)return S.availability?`Flexible: ${S.availability}`:"Flexible";
-  const p=S.times.map(id=>sessions.find(s=>s.id===id)).filter(Boolean).sort((a,b)=>a.id<b.id?-1:1);
-  if(!p.length)return"";
-  const shown=p.slice(0,2).map(s=>`${fmtDay(s.date)}, ${fmtTime(s.start)}`).join("; ");
-  return p.length>2?`${shown}, +${p.length-2} more`:shown;
-}
+function timesList(){return S.times.map(id=>sessions.find(s=>s.id===id)).filter(Boolean).sort((a,b)=>a.id<b.id?-1:1)}
+function timesLine(){if(S.noneWork)return S.availability?`Flexible: ${S.availability}`:"Flexible";const p=timesList();if(!p.length)return"";
+  const shown=p.slice(0,2).map(s=>`${fmtDay(s.date)}, ${fmtTime(s.start)}`).join("; ");return p.length>2?`${shown}, +${p.length-2} more`:shown}
 function renderSummary(){
-  const fr=S.friends.filter(f=>f.name.trim()).map(f=>f.name.trim());
-  const rows=[["Lesson",lessonLine()],["Player",playerLine()+(fr.length?` + ${fr.join(", ")}`:"")],["Level",levelLine()],["Focus",S.skills.map(id=>SKILLS.find(s=>s.id===id)?.name).join(", ")],["Times",timesLine()],["Where","StarCenter Northlake"]];
-  $("#summary").innerHTML=rows.map(([k,v])=>`<div class="${v?"":"unset"}"><dt>${k}</dt><dd class="${v?"":"empty"}">${v?esc(v):"Not chosen yet"}</dd></div>`).join("");
-  $(".summary").classList.toggle("is-empty",!S.track&&!S.format&&!S.playerFirst&&!S.skills.length&&!S.times.length);
+  const rows=[["Lesson",lessonLine()],["Price",priceLine(),"price-line"],["Player",playerLine()],["Level",levelLine()],["Skills",S.skills.map(id=>SKILLS.find(s=>s.id===id)?.name).join(", ")],["Times",timesLine()]];
+  $("#summary").innerHTML=rows.map(([k,v,c])=>`<div class="${c||""}"><dt>${k}</dt><dd class="${v?"":"empty"}">${v?esc(v):"Not chosen yet"}</dd></div>`).join("");
 }
 function renderReview(){
-  const p=S.times.map(id=>sessions.find(s=>s.id===id)).filter(Boolean).sort((a,b)=>a.id<b.id?-1:1);
-  const rows=[
-    ["Lesson",lessonLine(),1],
+  const rows=[["Lesson",`${lessonLine()}. ${priceLine()}.`,1],
     ["Player",[playerLine(),levelLine(),S.position,S.shoots&&`shoots ${S.shoots.toLowerCase()}`].filter(Boolean).join(", "),2],
-    ...S.friends.map((f,i)=>[`Friend ${i+1}`,[f.name,f.age&&`age ${f.age}`,lvl(f.level)?.short].filter(Boolean).join(", "),2]),
-    ["Focus",S.skills.map(id=>SKILLS.find(s=>s.id===id)?.name).join(", ")+(S.goal?`. “${S.goal}”`:""),3],
-    ["Times",S.noneWork?timesLine():p.map(s=>slotLabel(s)).join("\n"),4],
-    ["Contact",[isYouth()&&`${S.contactName} (parent)`,S.email,S.phone,`prefers ${S.contactPref.toLowerCase()}`].filter(Boolean).join(", "),5],
-    ["Payment",`${S.payment}, after Blake confirms`,5],
-    ...(S.notes?[["Notes",S.notes,5]]:[]),
-  ];
+    ["Skills",S.skills.map(id=>SKILLS.find(s=>s.id===id)?.name).join(", "),3],
+    ["Times",S.noneWork?timesLine():timesList().map(s=>slotLabel(s)).join("\n"),3]];
   $("#review").innerHTML=rows.map(([k,v,st])=>`<div><dt>${k}</dt><dd style="white-space:pre-line">${esc(v)}</dd><button type="button" data-edit="${st}" aria-label="Edit ${k}">Edit</button></div>`).join("");
 }
 $("#review").addEventListener("click",e=>{const b=e.target.closest("[data-edit]");if(b)goTo(+b.dataset.edit)});
 
-/* Submit */
+/* ---------- Submit ---------- */
 function buildPayload(){
-  const slots=S.times.map(id=>sessions.find(s=>s.id===id)).filter(Boolean).map(({id,date,start,end})=>({id,date,start,end}));
+  const t=lessonType(S.format);
+  const names=S.groupType==="friends"&&isShared()?S.friendNames.split(/,|\band\b|&/).map(x=>x.trim()).filter(Boolean):[];
   return {
     submittedAt:new Date().toISOString(),
     track:S.track,
-    lesson:{format:S.format,groupType:S.format==="group"?S.groupType:null,friendsCount:friendsNeeded(),openToMore:S.format==="group"&&S.groupType==="friends"?S.openToMore:null},
-    player:{first:S.playerFirst.trim(),last:S.playerLast.trim(),age:isYouth()&&S.playerAge?+S.playerAge:null,level:S.level,travelAgeGroup:S.level==="travel"?S.travelAge:null,position:S.position||null,shoots:S.shoots||null},
-    friends:S.friends.map(f=>({name:f.name.trim(),age:f.age?+f.age:null,level:f.level||null})),
-    focus:{skills:S.skills,goal:S.goal||null},
-    availability:S.noneWork?{flexible:true,note:S.availability,slots:[]}:{flexible:false,slots},
-    contact:{name:isYouth()?S.contactName.trim():`${S.playerFirst} ${S.playerLast}`.trim(),email:S.email.trim(),phone:S.phone.trim(),preferred:S.contactPref},
-    payment:{method:S.payment,status:"pending"},
-    acknowledgements:{fullGear:S.ackGear,waiver:S.ackWaiver},
+    lesson:{format:S.format,name:t.name,groupType:isShared()?S.groupType:null,players:players(),pricePerPlayer:t.price,priceTotal:t.id==="private"?t.price:t.price*players(),minutes:SWB.SESSION_MINUTES},
+    player:{first:S.playerFirst.trim(),last:S.playerLast.trim(),age:isYouth()&&S.playerAge?+S.playerAge:null,level:S.level,travelAgeGroup:S.level==="travel"?S.travelAge:null,position:S.position,shoots:S.shoots},
+    friends:names.map(name=>({name,level:S.level})),
+    focus:{skills:S.skills},
+    availability:S.noneWork?{flexible:true,note:S.availability,slots:[]}:{flexible:false,slots:timesList().map(({id,date,start,end})=>({id,date,start,end}))},
+    contact:{name:isYouth()?S.contactName.trim():`${S.playerFirst} ${S.playerLast}`.trim(),email:S.email.trim(),phone:S.phone.trim(),preferred:"Text"},
+    payment:{method:CONFIG.paymentMethods,status:"pending"},
     notes:S.notes||null,
   };
 }
 form.addEventListener("submit",async e=>{
   e.preventDefault();
-  for(let s=1;s<=5;s++){if(!validate(s)){goTo(s);return}}
+  for(let s=1;s<=LAST;s++){if(!validate(s)){goTo(s);return}}
   const btn=$("#sendBtn");btn.disabled=true;btn.textContent="Sending…";
   try{
     const res=await SWB.submitRequest(buildPayload());
     $$(".step").forEach(s=>s.classList.remove("active"));$("#stepNav").hidden=true;$("#stepper").hidden=true;
     const first=isYouth()?(S.contactName.split(" ")[0]||""):S.playerFirst;
-    const matching=S.format==="group"&&(S.groupType==="match"||S.openToMore);
+    const matching=isShared()&&S.groupType==="match";
     $("#doneLede").textContent=`Thanks${first?`, ${first}`:""}. Blake reviews every request himself.`;
-    $("#doneStep1").textContent=matching?"Blake builds your group":"Blake confirms your lesson";
-    const how=S.contactPref==="Email"?`email ${S.email}`:S.contactPref==="Call"?`call ${S.phone}`:`text ${S.phone}`;
-    $("#doneContact").textContent=matching?`He matches players at your level into one of the times you picked, then will ${how} with the details.`:`He'll ${how} to lock in one of the times you picked.`;
-    $("#donePay").textContent=`${S.payment} details come with the confirmation. Nothing has been charged.`;
+    $("#doneStep1").textContent=matching?"Blake matches you with players at your level":"Blake confirms your lesson";
+    $("#doneContact").textContent=`He'll text ${S.phone} to lock in ${S.noneWork?"a time that works":"one of the times you picked"}.`;
     $("#reqId").textContent=`Request ID: ${res.id}`;
     $("#done").classList.add("show");$("#done").focus({preventScroll:true});
-    scrollTo({top:$("#done").getBoundingClientRect().top+scrollY-$(".site-head").offsetHeight-24});
-    $(".summary .note").textContent="Sent. Blake has these details.";
+    scrollTo({top:$("#done").getBoundingClientRect().top+scrollY-$(".site-head").offsetHeight-20});
     toast("Request sent");
-    try{localStorage.removeItem(CONFIG.draftKey)}catch(e){}
+    try{localStorage.removeItem("swb-booking-draft-v3")}catch(e){}
   }catch(err){const el=$("#e-submit");el.textContent="Your request didn't send. Check your connection and try again.";el.classList.add("show")}
   finally{btn.disabled=false;btn.textContent="Send request"}
 });
 $("#anotherBtn").addEventListener("click",()=>{
-  const keep={email:S.email,phone:S.phone,contactName:S.contactName,track:S.track,contactPref:S.contactPref,payment:S.payment};
+  const keep={email:S.email,phone:S.phone,contactName:S.contactName,track:S.track};
   S={...fresh(),...keep};$("#done").classList.remove("show");$("#stepNav").hidden=false;$("#stepper").hidden=false;
-  $(".summary .note").textContent="Your answers save on this device, so you can finish later.";
   hydrate();renderSummary();goTo(1);
 });
 
-/* Chrome */
-const head=$(".site-head"),cta=$("#mobileCta"),bookEl=$("#book");
-const heroBtn=$(".hero-actions .btn-red");
-const inView=el=>{const r=el.getBoundingClientRect();return r.top<innerHeight-70&&r.bottom>0};
+/* ---------- Page chrome ---------- */
+const head=$(".site-head"),cta=$("#mobileCta"),bookEl=$("#book"),heroBtn=$(".hero-actions .btn-red");
+const inView=el=>{const r=el.getBoundingClientRect();return r.top<innerHeight-60&&r.bottom>0};
 function onScroll(){head.classList.toggle("scrolled",scrollY>8);cta.classList.toggle("hide",inView(heroBtn)||inView(bookEl))}
-addEventListener("resize",onScroll,{passive:true});
-addEventListener("scroll",onScroll,{passive:true});onScroll();
+addEventListener("scroll",onScroll,{passive:true});addEventListener("resize",onScroll,{passive:true});onScroll();
 
 hydrate();renderSummary();goTo(Math.min(S.step,S.maxStep)||1,{focus:false});
 </script>

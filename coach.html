@@ -406,6 +406,11 @@ const lvl=id=>LEVELS.find(l=>l.id===id)||{short:"?",order:0,track:""};
 const toMin=hm=>{const [h,m]=hm.split(":").map(Number);return h*60+m};
 const fromMin=m=>`${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`;
 const slotOf=id=>sessions.find(s=>s.id===id);
+const fmtOf=r=>r.lesson?.format||"group";
+const typeOf=f=>SWB.lessonType(f)||SWB.lessonType("group");
+const capOf=f=>typeOf(f).max;
+const payMethod=r=>r.payment?.method||CONFIG.paymentMethods;
+const owes=r=>{const t=typeOf(fmtOf(r));return t.id==="private"?t.price:t.price*(1+(r.friends?.length||0))};
 
 /* ---------- Sample data (preview only) ---------- */
 function sampleRequests(){
@@ -415,20 +420,20 @@ function sampleRequests(){
     player:{first,last,age:o.age??null,level,travelAgeGroup:o.ta??null},
     friends:o.friends||[],focus:{skills:o.skills||["skating"]},availability:{flexible:false,slots:times},
     contact:{name:o.parent||`${first} ${last}`,email:`${(o.parent||first).split(" ")[0].toLowerCase()}@example.com`,phone:o.phone||`(817) 555-01${id.slice(1)}`,preferred:o.pref||"Text"},
-    payment:{method:o.pay||"Zelle"}});
+    payment:{method:o.pay||"Zelle or Venmo"}});
   return [
     mk("D01","Tyler","Reed","youth","group","match","travel",T(4,5,9),{age:12,ta:"12U",parent:"Dana Reed",skills:["skating","shooting"]}),
     mk("D02","Sam","Ortiz","youth","group","match","travel",T(4,9,10),{age:12,ta:"12U",parent:"Maria Ortiz",skills:["hands","shooting"]}),
     mk("D03","Leo","Park","youth","group","match","travel",T(2,4),{age:11,ta:"12U",parent:"Jin Park",pref:"Email",pay:"Venmo"}),
     mk("D04","Jack","Miller","youth","group","match","travel",T(9,4,11),{age:12,ta:"12U",parent:"Amy Miller",skills:["iq"]}),
-    mk("D05","Ava","Chen","youth","group","match","youth-rec",T(6,7),{age:9,parent:"Lisa Chen"}),
-    mk("D06","Mason","Brooks","youth","group","match","youth-rec",T(7,8),{age:10,parent:"Tom Brooks",skills:["hands"]}),
-    mk("D07","Ethan","Cole","youth","group","friends","travel",T(10,11),{age:13,ta:"14U",parent:"Rachel Cole",friends:[{name:"Noah Diaz",age:13,level:"travel"}],openToMore:false}),
+    mk("D05","Ava","Chen","youth","semi","match","youth-rec",T(6,7),{age:9,parent:"Lisa Chen"}),
+    mk("D06","Mason","Brooks","youth","semi","match","youth-rec",T(7,8),{age:10,parent:"Tom Brooks",skills:["hands"]}),
+    mk("D07","Ethan","Cole","youth","semi","friends","travel",T(10,11),{age:13,ta:"14U",parent:"Rachel Cole",friends:[{name:"Noah Diaz",age:13,level:"travel"}],openToMore:false}),
     mk("D08","Lily","Grant","youth","private",null,"hs",T(3,12),{age:15,parent:"Kim Grant",skills:["shooting","iq"]}),
     mk("D09","Mike","Turner","adult","group","match","adult-e",T(0,1,13)),
     mk("D10","Jason","Lee","adult","group","match","adult-e",T(1,13),{pay:"Venmo"}),
     mk("D11","Rob","Hayes","adult","group","match","adult-e",T(1,14),{pref:"Email"}),
-    mk("D12","Carlos","Ruiz","adult","group","match","adult-d",T(1,15),{skills:["passing"]}),
+    mk("D12","Carlos","Ruiz","adult","semi","match","adult-d",T(1,15),{skills:["passing"]}),
     mk("D13","Dave","Nolan","adult","private",null,"adult-c",T(0,15),{skills:["shooting"]}),
     mk("D14","Kevin","Wu","adult","group","friends","adult-d",T(14,16),{friends:[{name:"Ben Ross",level:"adult-d"},{name:"Matt Kim",level:"adult-d"}],openToMore:true}),
   ];
@@ -468,11 +473,12 @@ function lessonInfo(slotId){
   const ms=l.members.map(byId).filter(Boolean);if(!ms.length)return null;
   const players=ms.flatMap(r=>[{name:`${r.player.first} ${r.player.last}`,level:r.player.level},...(r.friends||[]).map(f=>({name:f.name,level:f.level||r.player.level}))]);
   const orders=players.map(p=>lvl(p.level).order);
-  return {l,ms,players,spread:Math.max(...orders)-Math.min(...orders),tracks:[...new Set(ms.map(r=>r.track))],priv:ms.some(r=>r.lesson.format==="private"),count:players.length};
+  const format=fmtOf(ms[0]);
+  return {l,ms,players,format,type:typeOf(format),cap:capOf(format),spread:Math.max(...orders)-Math.min(...orders),tracks:[...new Set(ms.map(r=>r.track))],priv:format==="private",count:players.length};
 }
 function prune(){for(const [k,l] of Object.entries(board.lessons)){l.members=l.members.filter(id=>byId(id));if(!l.members.length)delete board.lessons[k]}}
 const levelText=r=>`${lvl(r.player.level).short}${r.player.travelAgeGroup?" "+r.player.travelAgeGroup:""}`;
-function lessonTitle(i){const h=i.ms[0];return i.priv?`Private: ${h.player.first} ${h.player.last}`:`${TRACKS[h.track].name} group, ${levelText(h)} (${i.count})`}
+function lessonTitle(i){const h=i.ms[0];return i.priv?`Private: ${h.player.first} ${h.player.last}`:`${TRACKS[h.track].name} ${i.type.name.toLowerCase()}, ${levelText(h)} (${i.count})`}
 
 /* ---------- Grouping ---------- */
 function autoGroup(){
@@ -485,14 +491,14 @@ function autoGroup(){
   waiting.filter(r=>r.lesson.groupType==="friends").sort(byC).forEach(r=>{const s=r.availability.slots.find(s=>free(s.id));if(s)place(r,s.id)});
   const pool=()=>REQ.filter(r=>!lessonOf(r.id)&&r.lesson.groupType==="match"&&r.availability?.slots?.length);
   const joinable=(sid,r,exact)=>{const i=lessonInfo(sid);if(!i||i.priv||i.l.status==="confirmed")return false;const h=i.ms[0];
-    if(h.track!==r.track)return false;if(h.lesson.groupType==="friends"&&!h.lesson.openToMore)return false;
-    if(i.count+size(r)>CONFIG.groupMax)return false;const d=Math.abs(lvl(i.players[0].level).order-lvl(r.player.level).order);return exact?d===0:d<=1};
+    if(h.track!==r.track||i.format!==fmtOf(r))return false;if(h.lesson.groupType==="friends")return false;
+    if(i.count+size(r)>i.cap)return false;const d=Math.abs(lvl(i.players[0].level).order-lvl(r.player.level).order);return exact?d===0:d<=1};
   for(let g=0;g<50;g++){
-    let best=null;const buckets={};pool().forEach(r=>(buckets[r.track+"|"+r.player.level] ||= []).push(r));
+    let best=null;const buckets={};pool().forEach(r=>(buckets[r.track+"|"+r.player.level+"|"+fmtOf(r)] ||= []).push(r));
     for(const list of Object.values(buckets)){
       for(const sid of new Set(list.flatMap(r=>r.availability.slots.map(s=>s.id)))){
         const ex=board.lessons[sid];if(ex&&!joinable(sid,list[0],true))continue;if(!ex&&!free(sid))continue;
-        const fits=list.filter(r=>canMake(r,sid)).sort(byC);const room=CONFIG.groupMax-(ex?lessonInfo(sid).count:0);
+        const fits=list.filter(r=>canMake(r,sid)).sort(byC);const room=capOf(fmtOf(list[0]))-(ex?lessonInfo(sid).count:0);
         const take=[];let n=0;for(const r of fits){if(n+size(r)<=room){take.push(r);n+=size(r)}}
         const score=take.length+(ex?1:0);if(take.length&&score>=2&&(!best||score>best.score))best={sid,take,score};
       }
@@ -507,8 +513,9 @@ function autoGroup(){
 function assign(reqId,slotId){
   const r=byId(reqId),cur=lessonOf(reqId),i=lessonInfo(slotId);
   if(i){if(i.l.status==="confirmed"){toast("That lesson is confirmed. Unconfirm it first.");return}
-    if(i.priv||r.lesson.format==="private"){toast("Private lessons can't share a time");return}
-    if(i.count+size(r)>CONFIG.groupMax){toast(`Groups max out at ${CONFIG.groupMax} players`);return}}
+    if(i.priv||fmtOf(r)==="private"){toast("Private lessons can't share a time");return}
+    if(i.format!==fmtOf(r)){toast(`That time is a ${i.type.name} lesson`);return}
+    if(i.count+size(r)>i.cap){toast(`${i.type.name} lessons max out at ${i.cap} players`);return}}
   if(cur){const l=board.lessons[cur[0]];l.members=l.members.filter(x=>x!==reqId);if(!l.members.length)delete board.lessons[cur[0]]}
   (board.lessons[slotId] ||= {members:[],status:"draft"}).members.push(reqId);
   save();render();toast(`${r.player.first} added to ${fmtDay(slotId.slice(0,10))}, ${fmtTime(slotId.slice(11))}`);
@@ -523,10 +530,10 @@ async function confirmLesson(sid){
 async function unconfirm(sid){const l=board.lessons[sid];if(!l)return;l.status="draft";if(l.gcalId){await gDelete(l.gcalId);delete l.gcalId}save();render()}
 
 /* ---------- Requests view ---------- */
-function reqDesc(r){if(r.lesson.format==="private")return"Private";if(r.lesson.groupType==="friends")return`Group with ${r.friends.length} friend${r.friends.length===1?"":"s"}${r.lesson.openToMore?", open to more":""}`;return"Small group, match me"}
+function reqDesc(r){const t=typeOf(fmtOf(r));if(t.id==="private")return"Private, $140";const base=`${t.name}, $${t.price}/player`;if(r.lesson.groupType==="friends")return`${base}, with ${r.friends.length} friend${r.friends.length===1?"":"s"}`;return`${base}, match me`}
 function playerName(r){return `${esc(r.player.first)} ${esc(r.player.last)}${r.player.age?` <small>(${r.player.age})</small>`:""}${r.friends?.length?` <small>+ ${r.friends.map(f=>esc(f.name)).join(", ")}</small>`:""}`}
 function slotOption(r,s){const i=lessonInfo(s.id);let note="open";
-  if(!s.available)note="taken";else if(i){const blocked=i.priv||r.lesson.format==="private"||i.count+size(r)>CONFIG.groupMax||i.tracks[0]!==r.track||i.l.status==="confirmed";note=i.priv?"private lesson":`${i.count} ${lvl(i.players[0].level).short}`;if(blocked)note+=", full"}
+  if(!s.available)note="taken";else if(i){const blocked=i.priv||fmtOf(r)==="private"||i.format!==fmtOf(r)||i.count+size(r)>i.cap||i.tracks[0]!==r.track||i.l.status==="confirmed";note=i.priv?"private lesson":`${i.type.name}, ${i.count} ${lvl(i.players[0].level).short}`;if(blocked)note+=", full"}
   if(clashFor(s.id))note+=", calendar clash";
   return `<option value="${s.id}">${fmtDay(s.date)}, ${fmtTime(s.start)} (${note})</option>`}
 function renderWaiting(){
@@ -545,7 +552,7 @@ function renderWaiting(){
       <details><summary>Details</summary><dl>
         <dt>Times</dt><dd>${slots.map(s=>esc(slotLabel(s))).join("<br>")||"None picked"}</dd>
         <dt>Focus</dt><dd>${(r.focus?.skills||[]).map(id=>SKILLS.find(s=>s.id===id)?.name).filter(Boolean).join(", ")||"Not set"}</dd>
-        <dt>Contact</dt><dd>${esc(r.contact.name)}<br>${esc(r.contact.phone)}<br>${esc(r.contact.email)}<br>Prefers ${esc(r.contact.preferred.toLowerCase())}, pays by ${esc(r.payment.method)}</dd>
+        <dt>Contact</dt><dd>${esc(r.contact.name)}<br>${esc(r.contact.phone)}<br>${esc(r.contact.email)}<br>Prefers ${esc(r.contact.preferred.toLowerCase())}, pays by ${esc(payMethod(r))}</dd>
       </dl></details>
       ${slots.length?`<div class="assign"><label class="sr-only" for="as-${r.id}">Put ${esc(r.player.first)} in a time</label><select class="sel" id="as-${r.id}"><option value="">Put in a time…</option>${slots.map(s=>slotOption(r,s)).join("")}</select><button class="btn btn-line btn-sm" data-assign="${r.id}" type="button">Add</button></div>`:""}
     </article>`}).join("");
@@ -568,10 +575,10 @@ function renderSlots(){
     const conf=i.l.status==="confirmed",h=i.ms[0];
     const fit=i.tracks.length>1?'<span class="chip bad">Adults and youth mixed</span>':i.priv?"":i.spread===0?'<span class="chip ok">Same level</span>':i.spread===1?'<span class="chip warn">Levels one apart</span>':'<span class="chip warn">Mixed levels</span>';
     html+=`<div class="slot ${conf?"confirmed":""}">${t}<div>
-      <div class="lesson-h"><b>${i.priv?"Private lesson":"Small group"}</b><div class="chips"><span class="chip ${h.track}">${TRACKS[h.track].name}</span>${fit}${conf?'<span class="chip ok">Confirmed</span>':""}</div></div>
+      <div class="lesson-h"><b>${i.type.name}</b><div class="chips"><span class="chip ${h.track}">${TRACKS[h.track].name}</span>${fit}${i.format==="group"&&i.count<3?'<span class="chip warn">Needs 3+ players</span>':""}${conf?'<span class="chip ok">Confirmed</span>':""}</div></div>
       <ul class="members">${i.ms.map(r=>`<li><span>${playerName(r)} <small>${esc(levelText(r))}</small></span>${conf?"":`<button class="x" type="button" data-remove="${r.id}" aria-label="Move ${esc(r.player.first)} back to waiting">×</button>`}</li>`).join("")}</ul>
       ${clashLine}
-      <div class="lesson-f"><span class="cap">${i.priv?"1 player":`${i.count} of ${CONFIG.groupMax} players`}</span>
+      <div class="lesson-f"><span class="cap">${i.priv?"1 player, $140":`${i.count} of ${i.cap} players, $${i.type.price}/player`}</span>
         <span class="row">${conf?`<button class="btn-quiet" data-unconfirm="${s.id}" type="button">Unconfirm</button><button class="btn btn-line btn-sm" data-msgs="${s.id}" type="button">Messages</button>`:`<button class="btn btn-red btn-sm" data-confirm="${s.id}" type="button">Confirm lesson</button>`}</span></div>
     </div></div>`;
   }
@@ -642,7 +649,7 @@ function renderLessons(){
       <div>
         <h4>${esc(lessonTitle(i))}</h4>
         <div class="chips"><span class="chip ${i.ms[0].track}">${TRACKS[i.ms[0].track].name}</span>${l.gcalId?'<span class="chip ok">On Google Calendar</span>':""}${clash?`<span class="chip bad">Clash: ${esc(clash.title)}</span>`:""}</div>
-        <ul class="people">${i.ms.map(r=>{const digits=r.contact.phone.replace(/\D/g,"");return `<li><span><b>${playerName(r)}</b><small>${esc(r.contact.name)}: <a href="sms:${digits}">${esc(r.contact.phone)}</a>, <a href="mailto:${esc(r.contact.email)}">${esc(r.contact.email)}</a>. Pays by ${esc(r.payment.method)}.</small></span>
+        <ul class="people">${i.ms.map(r=>{const digits=r.contact.phone.replace(/\D/g,"");return `<li><span><b>${playerName(r)}</b><small>${esc(r.contact.name)}: <a href="sms:${digits}">${esc(r.contact.phone)}</a>, <a href="mailto:${esc(r.contact.email)}">${esc(r.contact.email)}</a>. Owes $${owes(r)} by ${esc(payMethod(r))}.</small></span>
           <label class="paid"><input type="checkbox" data-paid="${sid}|${r.id}" ${l.paid?.[r.id]?"checked":""}> Paid</label></li>`}).join("")}</ul>
       </div>
       <div class="acts">
@@ -675,12 +682,14 @@ function renderOverview(){
 function messageFor(r,s,i){
   const youth=r.track==="youth",first=r.contact.name.split(" ")[0],who=youth?`${r.player.first}'s`:"your",others=i.count-size(r);
   const groupLine=i.priv?"":others>0?` ${youth?r.player.first+" will":"You'll"} be skating with ${others} other ${lvl(i.players[0].level).short} player${others===1?"":"s"}.`:"";
-  const handle=r.payment.method==="Venmo"?(CONFIG.venmo?` (${CONFIG.venmo})`:""):(CONFIG.zelle?` (${CONFIG.zelle})`:"");
-  return `Hi ${first}, ${who} ${i.priv?"private lesson":"small-group lesson"} with Coach Blake is confirmed for ${fmtDay(s.date,{weekday:"long",month:"short",day:"numeric"})}, ${fmtTime(s.start)} to ${fmtTime(s.end)} at StarCenter Northlake (13850 Chadwick Pkwy).${groupLine}\n\nPlease send payment by ${r.payment.method}${handle} to hold the spot. Full gear with a full cage, and ${youth?"a parent signs":"sign"} the rink waiver at the front desk before the first lesson.\n\nSee you on the ice!\nBlake`;
+  const handles=[CONFIG.zelle&&`Zelle ${CONFIG.zelle}`,CONFIG.venmo&&`Venmo ${CONFIG.venmo}`].filter(Boolean).join(" or ");
+  const n=size(r),amt=owes(r);
+  const cost=i.priv?`$140`:`$${amt}${n>1?` ($${i.type.price} x ${n} players)`:""}`;
+  return `Hi ${first}, ${who} ${i.type.name.toLowerCase()} lesson with Coach Blake is confirmed for ${fmtDay(s.date,{weekday:"long",month:"short",day:"numeric"})}, ${fmtTime(s.start)} to ${fmtTime(s.end)} at StarCenter Northlake (13850 Chadwick Pkwy).${groupLine}\n\nPlease send ${cost} by ${handles||"Zelle or Venmo"} to hold the spot. Full gear with a full cage or shield, and ${youth?"a parent signs":"sign"} the rink waiver at the front desk before the first lesson.\n\nSee you on the ice!\nBlake`;
 }
 function openMessages(sid){
   const s=slotOf(sid),i=lessonInfo(sid);
-  $("#dlgTitle").textContent=`${i.priv?"Private lesson":"Small group"} confirmed`;
+  $("#dlgTitle").textContent=`${i.type.name} lesson confirmed`;
   $("#dlgBody").innerHTML=`<p style="color:var(--muted);margin-bottom:14px">${esc(slotLabel(s))}. Send each family their confirmation.</p>`+i.ms.map(r=>{
     const msg=messageFor(r,s,i),digits=r.contact.phone.replace(/\D/g,"");
     return `<div class="msg"><div class="msg-h"><b>${esc(r.contact.name)}</b><span>Prefers ${esc(r.contact.preferred.toLowerCase())}</span></div>
@@ -700,7 +709,7 @@ $("#dlg").addEventListener("click",e=>{if(e.target===$("#dlg"))$("#dlg").close()
 const compact=(date,hm)=>date.replace(/-/g,"")+"T"+hm.replace(":","")+"00";
 function eventText(sid){const s=slotOf(sid),i=lessonInfo(sid);
   return {s,title:`${CONFIG.lessonCalendarName}: ${lessonTitle(i)}`,location:`${CONFIG.locationFull}, ${CONFIG.address}`,
-    details:i.ms.map(r=>`${r.player.first} ${r.player.last} (${levelText(r)})${r.friends?.length?` + ${r.friends.map(f=>f.name).join(", ")}`:""}\n${r.contact.name}, ${r.contact.phone}, pays by ${r.payment.method}`).join("\n\n")}}
+    details:i.ms.map(r=>`${r.player.first} ${r.player.last} (${levelText(r)})${r.friends?.length?` + ${r.friends.map(f=>f.name).join(", ")}`:""}\n${r.contact.name}, ${r.contact.phone}, pays by ${payMethod(r)}`).join("\n\n")}}
 function gTemplateUrl(sid){const {title,details,location,s}=eventText(sid);
   return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(title)+"&dates="+compact(s.date,s.start)+"/"+compact(s.date,s.end)+"&ctz="+encodeURIComponent(CONFIG.timezone)+"&details="+encodeURIComponent(details)+"&location="+encodeURIComponent(location)}
 function icsAll(){

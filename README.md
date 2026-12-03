@@ -14,14 +14,26 @@ Landing page, booking flow and coach board for **Skate With Blake**, private and
 | `data.js` | Shared data both pages use: lesson types, levels, skills, ice schedule, submit hook |
 | `images/` | Photos and the youth cartoon |
 
-## Booking flow
+## Lessons and pricing
 
-1. **Lesson:** adult or youth (booked separately), then private or small group. Small group means bringing friends (with an option to let Blake fill open spots) or "match me".
-2. **Player:** levels depend on adult/youth. Friend details if bringing friends.
-3. **Focus:** up to 3 skills.
-4. **Times:** players pick every time that works, so Blake has room to group them.
-5. **Contact:** a parent's contact for youth, plus the gear and waiver checkboxes.
-6. **Review and send.**
+| Type | Players | Price |
+| --- | --- | --- |
+| Private | 1 | $140 |
+| Semi-Private | 2 | $90 per player |
+| Small Group | 3 to 4 | $75 per player |
+
+60-minute sessions, ice included, StarCenter Northlake only. Prices live in `LESSON_TYPES` in `data.js`.
+
+## Page order
+
+Hero (Vipers photo), Lesson Options, Adult & Youth Lessons (Selects photo), What We Work On, Book a Lesson, Meet the Coach (quarter-zip photo, plus the HC Tel Aviv photo for playing experience), FAQ. Every photo is shown in full, with no cropping.
+
+## Booking flow (4 steps)
+
+1. **Lesson:** adult or youth, then the lesson type, with the price shown as soon as it's picked. Semi-Private and Small Group ask whether you're bringing friends (names) or want to be matched.
+2. **Player:** name, age (youth), playing level, position, shooting hand.
+3. **Skills and availability:** up to 3 skills, and every time that works.
+4. **Contact:** a parent's name for youth, email, phone, notes, and a review before sending.
 
 ## Coach board
 
@@ -52,4 +64,4 @@ Front end only. The backend comes next.
 - **Requests and board state live in the browser.** Right now `SWB.submitRequest()` in `data.js` saves to localStorage so the coach board can show them in the same browser. Swap in the API call.
 - **The coach board needs a login** before real requests flow into it.
 - **The ice schedule is sample data:** `PRO_TIME_WEEKLY` / `getSessions()` in `data.js`.
-- **Rates** (`LESSON_TYPES[].price`), the Zelle and Venmo handles (`CONFIG.zelle`, `CONFIG.venmo`) and the cancellation policy still need Chris's input.
+- The Zelle and Venmo handles (`CONFIG.zelle`, `CONFIG.venmo`) and the cancellation policy still need Chris's input.

@@ -15,6 +15,7 @@ const SWB = (() => {
     requestsKey: "swb-requests-v1",     // demo only: requests sent from this browser
     boardKey: "swb-coach-board-v1",     // demo only: coach page state
     groupMax: 4,
+    paymentMethods: "Zelle or Venmo",
     // TODO(client): fill in to have them appear in confirmation messages
     zelle: "",   // e.g. "(817) 555-0100"
     venmo: "",   // e.g. "@ChrisBlake"
@@ -27,14 +28,14 @@ const SWB = (() => {
     lessonCalendarName: "Skate With Blake lesson",
   };
 
-  /* price: set a number to show it, or null to show "sent with confirmation".
-     TODO(client): confirm rates with Chris. */
+  /* Lesson types and pricing. 60-minute sessions, ice included, Northlake only. */
   const LESSON_TYPES = [
-    { id:"private", name:"Private lesson", short:"Private", players:"1 player",
-      blurb:"Just you and Blake. The whole lesson is built around your game.", price:null },
-    { id:"group", name:"Small group", short:"Small group", players:"2 to 4 players",
-      blurb:"Bring friends, or Blake matches you with players at your level.", price:null },
+    { id:"private", name:"Private", players:"1 player", min:1, max:1, price:140, priceLabel:"$140", per:"per lesson" },
+    { id:"semi", name:"Semi-Private", players:"2 players", min:2, max:2, price:90, priceLabel:"$90", per:"per player" },
+    { id:"group", name:"Small Group", players:"3 to 4 players", min:3, max:4, price:75, priceLabel:"$75", per:"per player" },
   ];
+  const SESSION_MINUTES = 60;
+  const lessonType = id => LESSON_TYPES.find(t=>t.id===id);
 
   const TRACKS = {
     adult: { id:"adult", name:"Adult", label:"Adult lessons", ages:"18 and over" },
@@ -43,13 +44,13 @@ const SWB = (() => {
 
   /* Levels are ordered low → high inside each track; order is used for matching. */
   const LEVELS = [
-    { id:"adult-e", track:"adult", order:1, name:"Adult E League", short:"E League", desc:"New to hockey or back after years off" },
-    { id:"adult-d", track:"adult", order:2, name:"Adult D League", short:"D League", desc:"Comfortable skating, building confidence" },
-    { id:"adult-c", track:"adult", order:3, name:"Adult C League or higher", short:"C League+", desc:"Game-specific training" },
-    { id:"youth-learn", track:"youth", order:1, name:"Learn to play", short:"Learn to play", desc:"Just starting out" },
+    { id:"adult-e", track:"adult", order:1, name:"Adult E League", short:"E League", desc:"New or returning" },
+    { id:"adult-d", track:"adult", order:2, name:"Adult D League", short:"D League", desc:"Building confidence" },
+    { id:"adult-c", track:"adult", order:3, name:"Adult C League or higher", short:"C League+", desc:"Game-specific skills" },
+    { id:"youth-learn", track:"youth", order:1, name:"Learn to play", short:"Learn to play", desc:"First steps on the ice" },
     { id:"youth-rec", track:"youth", order:2, name:"Rec / house league", short:"Rec / house", desc:"House or city league" },
     { id:"travel", track:"youth", order:3, name:"Travel hockey", short:"Travel", desc:"Competitive, 8U to 18U" },
-    { id:"hs", track:"youth", order:4, name:"High school", short:"High school", desc:"High school or prep team" },
+    { id:"hs", track:"youth", order:4, name:"High school", short:"High school", desc:"High school or prep" },
   ];
   const TRAVEL_AGES = ["8U","10U","12U","14U","16U","18U"];
 
@@ -66,12 +67,12 @@ const SWB = (() => {
      SAMPLE DATA: replace PRO_TIME_WEEKLY / getSessions() with Blake's real
      ice schedule from the backend. dow: 0=Sun … 6=Sat. Times are Central. */
   const PRO_TIME_WEEKLY = [
-    { dow:1, times:[["16:30","17:20"],["17:30","18:20"]] },
-    { dow:2, times:[["06:00","06:50"],["16:30","17:20"]] },
-    { dow:3, times:[["16:30","17:20"],["17:30","18:20"]] },
-    { dow:4, times:[["06:00","06:50"],["17:30","18:20"]] },
-    { dow:6, times:[["07:00","07:50"],["08:00","08:50"],["09:00","09:50"]] },
-    { dow:0, times:[["18:00","18:50"]] },
+    { dow:1, times:[["16:30","17:30"],["17:30","18:30"]] },
+    { dow:2, times:[["06:00","07:00"],["16:30","17:30"]] },
+    { dow:3, times:[["16:30","17:30"],["17:30","18:30"]] },
+    { dow:4, times:[["06:00","07:00"],["17:30","18:30"]] },
+    { dow:6, times:[["07:00","08:00"],["08:00","09:00"],["09:00","10:00"]] },
+    { dow:0, times:[["18:00","19:00"]] },
   ];
   const DAYS_AHEAD = 21;
 
@@ -113,5 +114,5 @@ const SWB = (() => {
     return {id};
   }
 
-  return {CONFIG,LESSON_TYPES,TRACKS,LEVELS,TRAVEL_AGES,SKILLS,getSessions,ymd,parseYmd,fmtTime,fmtDay,slotLabel,level,esc,load,store,submitRequest};
+  return {CONFIG,LESSON_TYPES,SESSION_MINUTES,lessonType,TRACKS,LEVELS,TRAVEL_AGES,SKILLS,getSessions,ymd,parseYmd,fmtTime,fmtDay,slotLabel,level,esc,load,store,submitRequest};
 })();
