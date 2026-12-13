@@ -236,9 +236,16 @@ select.sel{flex:1;min-width:0;width:100%;min-height:38px;padding:6px 32px 6px 10
 .ls .when span{font-size:14px;color:var(--muted)}
 .ls h4{margin:0 0 6px;font-size:17px}
 .ls .people{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
-.ls .people li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;background:var(--ice);border-radius:10px;font-size:14px}
+.ls .people li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 14px;align-items:center;padding:12px 14px;background:var(--ice);border-radius:10px;font-size:14px}
 .ls .people li small{display:block;color:var(--muted)}
+.ls .people li small.texted{color:var(--ok);font-weight:700;margin-top:2px}
+.p-acts{display:flex;align-items:center;gap:12px}
+.sms-btn{min-height:44px}
+@media (max-width:820px){.ls .people li{grid-template-columns:1fr}.p-acts{justify-content:space-between}.p-acts .sms-btn{flex:1}}
 .ls .people a{color:var(--blue)}
+.ls .people a.btn-red{color:#fff}
+.ls .people a.btn-line{color:var(--navy)}
+.ls .people a.btn-line:hover{color:#fff}
 .paid{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap}
 .paid input{width:20px;height:20px;accent-color:var(--ok);margin:0}
 .ls .acts{display:flex;flex-direction:column;gap:8px;align-items:stretch}
@@ -633,7 +640,7 @@ function openSlotDetail(sid){
   $("#dlgTitle").textContent=lessonTitle(i);
   $("#dlgBody").innerHTML=`<p style="color:var(--muted)">${esc(slotLabel(s))} at StarCenter Northlake</p>
     ${clash?`<p class="conflict">Clashes with "${esc(clash.title)}" (${fmtTime(clash.start)} to ${fmtTime(clash.end)})</p>`:""}
-    <ul class="members">${i.ms.map(r=>`<li><span>${playerName(r)} <small>${esc(levelText(r))}</small></span><span class="chip ${conf&&i.l.paid?.[r.id]?"ok":""}">${conf?(i.l.paid?.[r.id]?"Paid":"Not paid"):"Draft"}</span></li>`).join("")}</ul>
+    <ul class="members">${i.ms.map(r=>`<li style="flex-wrap:wrap"><span>${playerName(r)} <small>${esc(levelText(r))}</small></span><span class="row" style="gap:8px"><span class="chip ${conf&&i.l.paid?.[r.id]?"ok":""}">${conf?(i.l.paid?.[r.id]?"Paid":"Not paid"):"Draft"}</span>${conf?`<a class="btn ${textedLabel(i.l,r.id)?"btn-line":"btn-red"} btn-sm" data-texted="${sid}|${r.id}" href="${smsHref(r,messageFor(r,s,i))}">${textedLabel(i.l,r.id)?"Text again":"Text confirmation"}</a>`:""}</span></li>`).join("")}</ul>
     <div class="msg-a" style="margin-top:16px">${conf?`<button class="btn btn-line btn-sm" data-msgs="${sid}" type="button">Messages</button><a class="btn btn-line btn-sm" href="${gTemplateUrl(sid)}" target="_blank" rel="noopener">Add to Google Calendar</a><button class="btn-quiet" data-unconfirm="${sid}" type="button">Unconfirm</button>`:`<button class="btn btn-red btn-sm" data-confirm="${sid}" type="button">Confirm lesson</button><button class="btn btn-line btn-sm" data-goto-req type="button">Edit group</button>`}</div>`;
   if(!$("#dlg").open)$("#dlg").showModal();
 }
@@ -651,8 +658,10 @@ function renderLessons(){
       <div>
         <h4>${esc(lessonTitle(i))}</h4>
         <div class="chips"><span class="chip ${i.ms[0].track}">${TRACKS[i.ms[0].track].name}</span>${l.gcalId?'<span class="chip ok">On Google Calendar</span>':""}${clash?`<span class="chip bad">Clash: ${esc(clash.title)}</span>`:""}</div>
-        <ul class="people">${i.ms.map(r=>{const digits=r.contact.phone.replace(/\D/g,"");return `<li><span><b>${playerName(r)}</b><small>${esc(r.contact.name)}: <a href="sms:${digits}">${esc(r.contact.phone)}</a>, <a href="mailto:${esc(r.contact.email)}">${esc(r.contact.email)}</a>. Owes $${owes(r)} by ${esc(payMethod(r))}.</small></span>
-          <label class="paid"><input type="checkbox" data-paid="${sid}|${r.id}" ${l.paid?.[r.id]?"checked":""}> Paid</label></li>`}).join("")}</ul>
+        <ul class="people">${i.ms.map(r=>{const tl=textedLabel(l,r.id);return `<li>
+          <div class="who"><b>${playerName(r)}</b><small>${esc(r.contact.name)}, <a href="tel:${esc(r.contact.phone.replace(/[^\d+]/g,""))}">${esc(r.contact.phone)}</a>. Owes $${owes(r)} by ${esc(payMethod(r))}.</small>${tl?`<small class="texted">${tl}</small>`:""}</div>
+          <div class="p-acts"><a class="btn ${tl?"btn-line":"btn-red"} btn-sm sms-btn" data-texted="${sid}|${r.id}" href="${smsHref(r,messageFor(r,s,i))}">${tl?"Text again":"Text confirmation"}</a>
+          <label class="paid"><input type="checkbox" data-paid="${sid}|${r.id}" ${l.paid?.[r.id]?"checked":""}> Paid</label></div></li>`}).join("")}</ul>
       </div>
       <div class="acts">
         <button class="btn btn-line btn-sm" data-msgs="${sid}" type="button">Messages</button>
@@ -682,13 +691,36 @@ function renderOverview(){
 
 /* ---------- Messages ---------- */
 function messageFor(r,s,i){
-  const youth=r.track==="youth",first=r.contact.name.split(" ")[0],who=youth?`${r.player.first}'s`:"your",others=i.count-size(r);
-  const groupLine=i.priv?"":others>0?` ${youth?r.player.first+" will":"You'll"} be skating with ${others} other ${lvl(i.players[0].level).short} player${others===1?"":"s"}.`:"";
-  const handles=[CONFIG.zelle&&`Zelle ${CONFIG.zelle}`,CONFIG.venmo&&`Venmo ${CONFIG.venmo}`].filter(Boolean).join(" or ");
+  const youth=r.track==="youth",first=r.contact.name.split(" ")[0],others=i.count-size(r);
+  const who=youth?`${r.player.first}'s`:"Your";
+  const handles=[CONFIG.zelle&&`Zelle ${CONFIG.zelle}`,CONFIG.venmo&&`Venmo ${CONFIG.venmo}`].filter(Boolean).join(" or ")||"Zelle or Venmo";
   const n=size(r),amt=owes(r);
-  const cost=i.priv?`$140`:`$${amt}${n>1?` ($${i.type.price} x ${n} players)`:""}`;
-  return `Hi ${first}, ${who} ${i.type.name.toLowerCase()} lesson with Coach Blake is confirmed for ${fmtDay(s.date,{weekday:"long",month:"short",day:"numeric"})}, ${fmtTime(s.start)} to ${fmtTime(s.end)} at StarCenter Northlake (13850 Chadwick Pkwy).${groupLine}\n\nPlease send ${cost} by ${handles||"Zelle or Venmo"} to hold the spot. Full gear with a full cage or shield, and ${youth?"a parent signs":"sign"} the rink waiver at the front desk before the first lesson.\n\nSee you on the ice!\nBlake`;
+  const cost=i.priv?"$140":`$${amt}${n>1?` ($${i.type.price} x ${n} players)`:""}`;
+  const players=[`${r.player.first} ${r.player.last}`,...(r.friends||[]).map(f=>f.name)].join(", ");
+  const skills=(r.focus?.skills||[]).map(id=>SKILLS.find(x=>x.id===id)?.name).filter(Boolean).join(", ");
+  const group=i.priv?"":others>0?`, skating with ${others} other ${lvl(i.players[0].level).short} player${others===1?"":"s"}`:"";
+  return [
+    `Hi ${first}! ${who} hockey lesson with Coach Blake is confirmed.`,
+    ``,
+    `When: ${fmtDay(s.date,{weekday:"long",month:"short",day:"numeric"})}, ${fmtTime(s.start)} to ${fmtTime(s.end)}`,
+    `Where: StarCenter Northlake, 13850 Chadwick Pkwy, Northlake, TX`,
+    `Lesson: ${i.type.name}, 60 minutes, ice included${group}`,
+    `Player${n>1?"s":""}: ${players}`,
+    ...(skills?[`Focus: ${skills}`]:[]),
+    `Cost: ${cost}, by ${handles} before the lesson`,
+    ``,
+    `Bring full gear with a full cage or shield. ${youth?"A parent signs":"Sign"} the rink waiver at the front desk before the first lesson.`,
+    ``,
+    `Reply here with any questions. See you on the ice!`,
+    `Coach Blake`,
+  ].join("\n");
 }
+function smsHref(r,msg){
+  let d=(r.contact.phone||"").replace(/\D/g,"");
+  if(d.length===10)d="1"+d;
+  return `sms:+${d}?&body=${encodeURIComponent(msg)}`;
+}
+function textedLabel(l,id){const t=l.texted?.[id];return t?`Texted ${new Date(t).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}`:""}
 function openMessages(sid){
   const s=slotOf(sid),i=lessonInfo(sid);
   $("#dlgTitle").textContent=`${i.type.name} lesson confirmed`;
@@ -696,10 +728,10 @@ function openMessages(sid){
     const msg=messageFor(r,s,i),digits=r.contact.phone.replace(/\D/g,"");
     return `<div class="msg"><div class="msg-h"><b>${esc(r.contact.name)}</b><span>Prefers ${esc(r.contact.preferred.toLowerCase())}</span></div>
       <textarea aria-label="Message to ${esc(r.contact.name)}">${esc(msg)}</textarea>
-      <div class="msg-a"><button class="btn btn-line btn-sm" data-copy type="button">Copy</button>
-      <a class="btn btn-line btn-sm" data-sms href="sms:${digits}?&body=${encodeURIComponent(msg)}">Text</a>
+      <div class="msg-a"><a class="btn btn-red btn-sm" data-sms data-texted="${sid}|${r.id}" href="${smsHref(r,msg)}">Text confirmation</a>
+      <button class="btn btn-line btn-sm" data-copy type="button">Copy</button>
       <a class="btn btn-line btn-sm" data-mail href="mailto:${esc(r.contact.email)}?subject=${encodeURIComponent("Your Skate With Blake lesson is confirmed")}&body=${encodeURIComponent(msg)}">Email</a></div>
-      <p style="font-size:13px;color:var(--muted);margin-top:6px">${esc(r.contact.phone)}<br>${esc(r.contact.email)}</p></div>`}).join("");
+      <p style="font-size:13px;color:var(--muted);margin-top:6px">${esc(r.contact.phone)}<br>${esc(r.contact.email)}${textedLabel(board.lessons[sid],r.id)?`<br><b style="color:var(--ok)">${textedLabel(board.lessons[sid],r.id)}</b>`:""}</p></div>`}).join("");
   if(!$("#dlg").open)$("#dlg").showModal();
 }
 $("#dlgBody").addEventListener("input",e=>{const box=e.target.closest(".msg");if(!box)return;const v=e.target.value;
@@ -806,6 +838,12 @@ document.addEventListener("click",e=>{
   if(b=q("[data-tab]")){setSub(b.dataset.tab);return}
   if(b=q("[data-go]")){lfilter=b.hasAttribute("data-unpaid")?"unpaid":"all";$$("[data-lfilter]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.lfilter===lfilter));renderLessons();location.hash="#"+b.dataset.go;return}
 });
+document.addEventListener("click",e=>{
+  const a=e.target.closest("[data-texted]");if(!a)return;
+  const [sid,id]=a.dataset.texted.split("|");const l=board.lessons[sid];if(!l)return;
+  (l.texted ||= {})[id]=new Date().toISOString();save();
+  setTimeout(()=>{renderLessons();renderOverview()},800);
+},true);
 document.addEventListener("change",e=>{
   const p=e.target.dataset.paid;if(!p)return;const [sid,id]=p.split("|");const l=board.lessons[sid];
   (l.paid ||= {})[id]=e.target.checked;save();renderOverview();toast(e.target.checked?"Marked paid":"Marked not paid");if(lfilter==="unpaid")setTimeout(renderLessons,500);
