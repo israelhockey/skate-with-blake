@@ -73,8 +73,8 @@ p{margin:0}
 .stats .s{display:none}
 @media (max-width:760px){
   .overview{padding:14px 0 12px;gap:10px}
-  .overview h1{font-size:30px}
-  .overview .date{margin-top:2px;font-size:14px}
+  .overview h1{display:none}
+  .overview .date{margin-top:0;font-size:14px;font-weight:600;color:var(--navy)}
   .stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
   .stats li button{padding:10px 10px}
   .stats b{font-size:26px}
@@ -85,7 +85,9 @@ p{margin:0}
   .next p{display:none}
   .next .btn{margin-top:0}
   .note{font-size:13px;padding:10px 12px;margin-bottom:16px}
-  .view-h h2{font-size:32px}
+  .view-h h2{font-size:28px}
+  .view-h .help{font-size:14px}
+  .col-h h3{font-size:24px}
 }
 
 .note{background:#fff;border:1px solid var(--paint);border-left:4px solid var(--blue);border-radius:8px;padding:12px 16px;font-size:14px;color:var(--muted);margin-bottom:22px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
