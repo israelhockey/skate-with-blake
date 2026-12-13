@@ -2,8 +2,8 @@
 
 Landing page, booking flow and coach board for **Skate With Blake**, private and small-group hockey lessons with Coach Chris Blake at Children's Health StarCenter Multisport Northlake (Northlake, TX).
 
-- **Site:** https://israelhockey.github.io/skate-with-blake/
-- **Coach board:** https://israelhockey.github.io/skate-with-blake/coach.html
+- **Site:** https://skatewithblake.com/
+- **Coach board:** https://skatewithblake.com/coach.html
 
 ## Files
 
@@ -52,7 +52,7 @@ Three tabs, with a summary across the top (waiting, draft groups, confirmed, wai
 
 1. Go to https://console.cloud.google.com, create a project (e.g. "Skate With Blake") and enable the **Google Calendar API**.
 2. **OAuth consent screen:** choose External, add the app name and support email, add the scope `.../auth/calendar.events`, and add Chris's Google account as a test user.
-3. **Credentials > Create credentials > OAuth client ID > Web application.** Under Authorized JavaScript origins, add `https://israelhockey.github.io` (plus the custom domain later).
+3. **Credentials > Create credentials > OAuth client ID > Web application.** Under Authorized JavaScript origins, add `https://skatewithblake.com`.
 4. Paste the client ID into `CONFIG.googleClientId` in `data.js` and push.
 
 No client secret is needed. The sign-in runs in the browser with Google's own popup, and the token stays in memory. While the app is in "testing" mode, only the listed test users can connect, which is fine for Chris. Making it public later requires Google's app verification.

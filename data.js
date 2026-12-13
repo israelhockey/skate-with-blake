@@ -21,7 +21,7 @@ const SWB = (() => {
     venmo: "",   // e.g. "@ChrisBlake"
     /* Google Calendar connection on the coach page.
        Paste the OAuth Web client ID from Google Cloud Console (APIs & Services >
-       Credentials). Authorized JavaScript origin: https://israelhockey.github.io
+       Credentials). Authorized JavaScript origin: https://skatewithblake.com
        Until this is set, the coach page still offers per-lesson "Add to Google
        Calendar" links and an .ics download. */
     googleClientId: "",
