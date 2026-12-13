@@ -59,6 +59,10 @@ No client secret is needed. The sign-in runs in the browser with Google's own po
 
 Chris can change prices anytime on the coach page (**Prices** tab). They're saved in Supabase (`site_prices`), and the website loads them on every visit. The numbers in `data.js` are only the fallback.
 
+## Ice times (Northlake Pro Time)
+
+The booking form and coach board use Northlake's real Hockey Pro Time sessions. Every hour, a Supabase cron job (`pg_cron` + `pg_net`) reads the rink's Finnly registration page (activity 31928) and saves the session list in `pro_time`. The site reads it with `get_pro_time()`. Sessions with 0 spots left (6 coaches already booked) show as Full. If Northlake's page ever changes or can't be reached, the last good list stays up and `pro_time.last_error` says why.
+
 ## New-booking emails
 
 Every booking emails Chris at Skatewithblake7@gmail.com through FormSubmit (formsubmit.co), sent from the visitor's browser right after the booking is saved. The first email needs a one-time **Activate** click in that inbox. After that, `CONFIG.notifyEmail` can be swapped for the random alias FormSubmit provides, so the address isn't in the page source. If an email ever fails, the booking is still saved and shows on the coach board.
@@ -82,5 +86,4 @@ Project **Skate With Blake US** (us-east-1), in its own Supabase account. The se
 
 ## Status
 
-- The ice schedule is still sample data (`PRO_TIME_WEEKLY` in `data.js`).
 - The Zelle and Venmo handles (`CONFIG.zelle`, `CONFIG.venmo`) and the cancellation policy still need Chris's input.

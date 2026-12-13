@@ -29,6 +29,7 @@ const SWB = (() => {
     supabaseKey: "sb_publishable_3VihORaeFIigVODL4IorcA_JB3t28NY",
     coachKeyStore: "swb-coach-key",
     pricesKey: "swb-prices-v1",
+    sessionsKey: "swb-protime-v1",
     /* New-booking emails to Chris, sent through FormSubmit (formsubmit.co).
        After the first email is activated, this can be swapped for the private
        alias FormSubmit gives, so the address isn't in the page source. */
@@ -71,34 +72,30 @@ const SWB = (() => {
     { id:"conditioning", name:"Conditioning & agility", desc:"Quick feet, balance, a full-shift gas tank." },
   ];
 
-  /* Blake's lesson times at Northlake.
-     SAMPLE DATA: replace PRO_TIME_WEEKLY / getSessions() with Blake's real
-     ice schedule from the backend. dow: 0=Sun … 6=Sat. Times are Central. */
-  const PRO_TIME_WEEKLY = [
-    { dow:1, times:[["16:30","17:30"],["17:30","18:30"]] },
-    { dow:2, times:[["06:00","07:00"],["16:30","17:30"]] },
-    { dow:3, times:[["16:30","17:30"],["17:30","18:30"]] },
-    { dow:4, times:[["06:00","07:00"],["17:30","18:30"]] },
-    { dow:6, times:[["07:00","08:00"],["08:00","09:00"],["09:00","10:00"]] },
-    { dow:0, times:[["18:00","19:00"]] },
-  ];
-  const DAYS_AHEAD = 21;
-
+  /* Ice times = Northlake Hockey Pro Time, read from the rink's own booking page
+     (Finnly, activity 31928) by the database every hour. Times are Central.
+     Each session: {id, date "YYYY-MM-DD", start "HH:MM", end "HH:MM", spots, available}. */
   function ymd(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
   function parseYmd(s){const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)}
-
-  function getSessions(){
-    const out=[]; const start=new Date(); start.setHours(0,0,0,0);
-    for(let i=1;i<=DAYS_AHEAD;i++){
-      const d=new Date(start); d.setDate(start.getDate()+i);
-      const rule=PRO_TIME_WEEKLY.find(r=>r.dow===d.getDay()); if(!rule) continue;
-      rule.times.forEach(([a,b],idx)=>{
-        // demo only: a few sessions show as already booked
-        const booked=((d.getDate()*7+idx*3)%5)===0;
-        out.push({id:`${ymd(d)}T${a}`,date:ymd(d),start:a,end:b,available:!booked});
-      });
-    }
-    return out;
+  const SESSIONS=[];
+  let sessionsFetchedAt=null;
+  function setSessions(list){
+    const today=ymd(new Date());
+    const clean=(Array.isArray(list)?list:[])
+      .filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&/^\d{2}:\d{2}$/.test(x.start)&&/^\d{2}:\d{2}$/.test(x.end)&&x.date>=today)
+      .map(x=>({id:`${x.date}T${x.start}`,date:x.date,start:x.start,end:x.end,spots:x.spots,available:x.spots==null||x.spots>0}))
+      .sort((a,b)=>a.id<b.id?-1:1);
+    const before=JSON.stringify(SESSIONS);
+    SESSIONS.splice(0,SESSIONS.length,...clean);
+    return JSON.stringify(SESSIONS)!==before;
+  }
+  function getSessions(){return SESSIONS}
+  async function loadSessions(){
+    try{
+      const d=await api("get_pro_time",{});
+      store(CONFIG.sessionsKey,d);sessionsFetchedAt=d&&d.fetched_at;
+      return setSessions(d&&d.sessions);
+    }catch(e){return false}
   }
 
   /* ---------- formatting ---------- */
@@ -129,6 +126,7 @@ const SWB = (() => {
     return changed;
   }
   applyPrices(load(CONFIG.pricesKey,null));
+  setSessions((load(CONFIG.sessionsKey,null)||{}).sessions);
   async function loadPrices(){
     try{const pr=await api("get_prices",{});store(CONFIG.pricesKey,pr);return applyPrices(pr)}catch(e){return false}
   }
@@ -195,5 +193,5 @@ const SWB = (() => {
     }catch(e){}
   }
 
-  return {CONFIG,LESSON_TYPES,SESSION_MINUTES,lessonType,TRACKS,LEVELS,TRAVEL_AGES,SKILLS,getSessions,ymd,parseYmd,fmtTime,fmtDay,slotLabel,level,esc,load,store,api,submitRequest,bookingEmail,loadPrices,currentPrices,savePrices};
+  return {CONFIG,LESSON_TYPES,SESSION_MINUTES,lessonType,TRACKS,LEVELS,TRAVEL_AGES,SKILLS,getSessions,loadSessions,ymd,parseYmd,fmtTime,fmtDay,slotLabel,level,esc,load,store,api,submitRequest,bookingEmail,loadPrices,currentPrices,savePrices};
 })();

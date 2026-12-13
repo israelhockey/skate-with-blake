@@ -141,3 +141,87 @@ revoke all on function public.get_prices() from public;
 revoke all on function public.coach_save_prices(text, jsonb) from public;
 grant execute on function public.get_prices() to anon, authenticated;
 grant execute on function public.coach_save_prices(text, jsonb) to anon, authenticated;
+-- ---------- Northlake Pro Time (ice times) ----------
+-- Every hour the database reads the rink's Finnly page for Hockey Pro Time
+-- (activity 31928) and keeps the session list. The website reads it with get_pro_time().
+create extension if not exists pg_net with schema extensions;
+create extension if not exists pg_cron;
+
+create table if not exists public.pro_time (
+  id int primary key default 1 check (id = 1),
+  sessions jsonb not null default '[]',
+  fetched_at timestamptz,
+  last_request bigint,
+  last_error text,
+  source_url text not null default 'https://scmultisportfb.finnlyconnect.com/registration/activityitemv2/31928'
+);
+insert into public.pro_time (id) values (1) on conflict (id) do nothing;
+alter table public.pro_time enable row level security;
+revoke all on public.pro_time from anon, authenticated;
+
+-- Read the last fetched page (if it has arrived) into the session list.
+create or replace function public.pro_time_collect() returns text
+language plpgsql security definer set search_path = public, extensions as $$
+declare rid bigint; r record; arr text; clean jsonb;
+begin
+  select last_request into rid from public.pro_time where id = 1;
+  if rid is null then return 'nothing pending'; end if;
+  select status_code, content, error_msg into r from net._http_response where id = rid;
+  if not found then return 'still waiting'; end if;
+  if r.status_code is distinct from 200 then
+    update public.pro_time set last_error = coalesce(r.error_msg, 'HTTP ' || r.status_code), last_request = null where id = 1;
+    return 'error';
+  end if;
+  arr := substring(r.content from 'registrationScheduleList: (\[[^' || chr(10) || ']*\]),');
+  if arr is null then
+    update public.pro_time set last_error = 'schedule not found on page', last_request = null where id = 1;
+    return 'not found';
+  end if;
+  select coalesce(jsonb_agg(jsonb_build_object(
+           'date',  to_char((x->>'Start')::timestamp, 'YYYY-MM-DD'),
+           'start', to_char((x->>'Start')::timestamp, 'HH24:MI'),
+           'end',   to_char((x->>'End')::timestamp, 'HH24:MI'),
+           'spots', nullif(x->>'RemainingSpots','')::int,
+           'rink',  x->>'DisplayFacility') order by (x->>'Start')), '[]')
+    into clean from jsonb_array_elements(arr::jsonb) x;
+  update public.pro_time set sessions = clean, fetched_at = now(), last_error = null, last_request = null where id = 1;
+  return 'ok: ' || jsonb_array_length(clean) || ' sessions';
+end $$;
+
+-- Ask for a fresh copy of the page (the answer arrives a few seconds later).
+create or replace function public.pro_time_request() returns bigint
+language plpgsql security definer set search_path = public, extensions as $$
+declare rid bigint; url text;
+begin
+  perform public.pro_time_collect();
+  select source_url into url from public.pro_time where id = 1;
+  select net.http_get(
+    url := url,
+    headers := jsonb_build_object('User-Agent', 'Mozilla/5.0 (compatible; SkateWithBlake schedule check)', 'Accept', 'text/html'),
+    timeout_milliseconds := 30000) into rid;
+  update public.pro_time set last_request = rid where id = 1;
+  return rid;
+end $$;
+
+-- Public: upcoming sessions for the website.
+create or replace function public.get_pro_time() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(
+    'fetched_at', fetched_at,
+    'sessions', coalesce((select jsonb_agg(s) from jsonb_array_elements(sessions) s
+                          where (s->>'date')::date >= (now() at time zone 'America/Chicago')::date), '[]'))
+  from public.pro_time where id = 1;
+$$;
+
+revoke all on function public.pro_time_collect() from public, anon, authenticated;
+revoke all on function public.pro_time_request() from public, anon, authenticated;
+revoke all on function public.get_pro_time() from public;
+grant execute on function public.get_pro_time() to anon, authenticated;
+
+-- Hourly: fetch at :00, read it in at :03.
+select cron.unschedule(jobid) from cron.job where jobname in ('swb-protime-fetch', 'swb-protime-collect');
+select cron.schedule('swb-protime-fetch', '0 * * * *', $$select public.pro_time_request()$$);
+select cron.schedule('swb-protime-collect', '3 * * * *', $$select public.pro_time_collect()$$);
+
+-- First fetch now.
+select public.pro_time_request() as first_request;

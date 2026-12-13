@@ -437,7 +437,7 @@ const {CONFIG,LEVELS,SKILLS,TRACKS,fmtTime,fmtDay,slotLabel,esc,ymd,parseYmd}=SW
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("show"),2200)}
 const sessions=SWB.getSessions();
-const open=sessions.filter(s=>s.available);
+let open=sessions.filter(s=>s.available);
 const lvl=id=>LEVELS.find(l=>l.id===id)||{short:"?",order:0,track:""};
 const toMin=hm=>{const [h,m]=hm.split(":").map(Number);return h*60+m};
 const fromMin=m=>`${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`;
@@ -615,7 +615,7 @@ function renderSlots(){
     const t=`<div class="t"><b>${fmtTime(s.start)}</b><span>to ${fmtTime(s.end)}</span></div>`;
     const clashLine=clash?`<p class="conflict">Clashes with "${esc(clash.title)}" on your calendar</p>`:"";
     if(!i){
-      if(!s.available){html+=`<div class="slot open taken">${t}<p class="open-line">Already booked at the rink</p></div>`;continue}
+      if(!s.available){html+=`<div class="slot open taken">${t}<p class="open-line">Full at the rink (6 coaches)</p></div>`;continue}
       const can=waiting.filter(r=>canMake(r,s.id));
       html+=`<div class="slot open">${t}<div><p class="open-line">${can.length?`<b>${can.length} waiting</b> can make this: ${can.slice(0,4).map(r=>`${esc(r.player.first)} (${esc(lvl(r.player.level).short)})`).join(", ")}${can.length>4?"…":""}`:"Open"}</p>${clashLine}</div></div>`;continue;
     }
@@ -976,6 +976,7 @@ renderPriceForm();
 route();
 loadLive().then(ok=>{if(ok)route()});
 SWB.loadPrices().then(changed=>{if(changed){renderPriceForm();render()}});
+SWB.loadSessions().then(()=>{open=sessions.filter(s=>s.available);render();route()});
 </script>
 </body>
 </html>
