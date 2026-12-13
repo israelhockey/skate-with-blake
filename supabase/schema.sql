@@ -128,7 +128,7 @@ declare clean jsonb := '{}'; f text; v numeric;
 begin
   if not public.coach_key_ok(k) then raise exception 'not allowed'; end if;
   foreach f in array array['private','semi','group'] loop
-    if jsonb_typeof(prices -> f) <> 'number' then raise exception 'invalid price'; end if;
+    if coalesce(jsonb_typeof(prices -> f), '') <> 'number' then raise exception 'invalid price'; end if;
     v := (prices ->> f)::numeric;
     if v <> trunc(v) or v < 1 or v > 2000 then raise exception 'invalid price'; end if;
     clean := clean || jsonb_build_object(f, v::int);
