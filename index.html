@@ -677,11 +677,14 @@ function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");cl
 $("#yr").textContent=new Date().getFullYear();
 
 /* ---------- Static content from data.js ---------- */
+function renderPriceCards(){
 $("#prices").innerHTML=LESSON_TYPES.map(t=>`<article class="price"><h3>${t.name}</h3><p class="who">${t.players}</p><p class="amt">${t.priceLabel}<small>${t.per}</small></p></article>`).join("");
+}
+renderPriceCards();
 const lvList=tr=>LEVELS.filter(l=>l.track===tr).map(l=>`<li><b>${l.short}</b><span>${l.desc}</span></li>`).join("");
 $("#lvAdult").innerHTML=lvList("adult");$("#lvYouth").innerHTML=lvList("youth");
 $("#skillsList").innerHTML=SKILLS.map(s=>`<li><b>${s.name}</b><span>${s.desc}</span></li>`).join("");
-$("#formatChoices").innerHTML=LESSON_TYPES.map(t=>`<label class="choice"><input type="radio" name="format" value="${t.id}"><span class="tile"><span class="box"></span><span><b>${t.name}</b><span>${t.players}</span><span class="pr">${t.priceLabel}<small>${t.per}</small></span></span></span></label>`).join("");
+$("#formatChoices").innerHTML=LESSON_TYPES.map(t=>`<label class="choice"><input type="radio" name="format" value="${t.id}"><span class="tile"><span class="box"></span><span><b>${t.name}</b><span>${t.players}</span><span class="pr" data-pr="${t.id}">${t.priceLabel}<small>${t.per}</small></span></span></span></label>`).join("");
 $("#skillChoices").innerHTML=SKILLS.map(s=>`<label class="choice"><input type="checkbox" name="skills" value="${s.id}"><span class="tile"><span class="box"></span><b>${s.name}</b></span></label>`).join("");
 $("#travelAge").innerHTML+=TRAVEL_AGES.map(a=>`<option>${a}</option>`).join("");
 
@@ -705,9 +708,9 @@ const friendsCount=()=>isShared()&&S.groupType==="friends"?players()-1:0;
 /* ---------- Price display ---------- */
 function priceText(){
   const t=lessonType(S.format);if(!t)return"";
-  if(t.id==="private")return`<b>$140</b> for a 60-minute private lesson, ice included.`;
-  if(t.id==="semi")return`<b>$90 per player</b> ($180 for two), 60 minutes, ice included.`;
-  return`<b>$75 per player</b>${S.groupType==="friends"?` ($${75*players()} for ${players()})`:""}, 60 minutes, ice included.`;
+  if(t.id==="private")return`<b>${t.priceLabel}</b> for a 60-minute private lesson, ice included.`;
+  if(t.id==="semi")return`<b>${t.priceLabel} per player</b> ($${t.price*2} for two), 60 minutes, ice included.`;
+  return`<b>${t.priceLabel} per player</b>${S.groupType==="friends"?` ($${t.price*players()} for ${players()})`:""}, 60 minutes, ice included.`;
 }
 
 /* ---------- Stepper ---------- */
@@ -834,7 +837,7 @@ function lessonLine(){
   if(isShared()&&S.groupType==="match")s+=", matched by level";
   return s;
 }
-function priceLine(){const t=lessonType(S.format);if(!t)return"";return t.id==="private"?"$140":`${t.priceLabel} per player`}
+function priceLine(){const t=lessonType(S.format);if(!t)return"";return t.id==="private"?t.priceLabel:`${t.priceLabel} per player`}
 function playerLine(){const nm=[S.playerFirst,S.playerLast].filter(Boolean).join(" ");return nm?nm+(isYouth()&&S.playerAge?`, age ${S.playerAge}`:""):""}
 function levelLine(){return S.level?lvl(S.level).name+(S.level==="travel"&&S.travelAge?` (${S.travelAge})`:""):""}
 function timesList(){return S.times.map(id=>sessions.find(s=>s.id===id)).filter(Boolean).sort((a,b)=>a.id<b.id?-1:1)}
@@ -903,6 +906,14 @@ function onScroll(){head.classList.toggle("scrolled",scrollY>8);cta.classList.to
 addEventListener("scroll",onScroll,{passive:true});addEventListener("resize",onScroll,{passive:true});onScroll();
 
 hydrate();renderSummary();goTo(Math.min(S.step,S.maxStep)||1,{focus:false});
+
+/* Latest prices from the coach page */
+SWB.loadPrices().then(changed=>{
+  if(!changed)return;
+  renderPriceCards();
+  LESSON_TYPES.forEach(t=>{const el=document.querySelector(`[data-pr="${t.id}"]`);if(el)el.innerHTML=`${t.priceLabel}<small>${t.per}</small>`});
+  applyConditional();renderSummary();if(S.step===LAST)renderReview();
+});
 </script>
 </body>
 </html>

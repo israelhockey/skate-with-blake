@@ -18,9 +18,9 @@ Landing page, booking flow and coach board for **Skate With Blake**, private and
 
 | Type | Players | Price |
 | --- | --- | --- |
-| Private | 1 | $140 |
-| Semi-Private | 2 | $90 per player |
-| Small Group | 3 to 4 | $75 per player |
+| Private | 1 | $150 |
+| Semi-Private | 2 | $100 per player |
+| Small Group | 3 to 4 | $80 per player |
 
 60-minute sessions, ice included, StarCenter Northlake only. Prices live in `LESSON_TYPES` in `data.js`.
 
@@ -56,6 +56,8 @@ Three tabs, with a summary across the top (waiting, draft groups, confirmed, wai
 4. Paste the client ID into `CONFIG.googleClientId` in `data.js` and push.
 
 No client secret is needed. The sign-in runs in the browser with Google's own popup, and the token stays in memory. While the app is in "testing" mode, only the listed test users can connect, which is fine for Chris. Making it public later requires Google's app verification.
+
+Chris can change prices anytime on the coach page (**Prices** tab). They're saved in Supabase (`site_prices`), and the website loads them on every visit. The numbers in `data.js` are only the fallback.
 
 ## Backend (Supabase)
 

@@ -28,14 +28,15 @@ const SWB = (() => {
     supabaseUrl: "https://qgmdscxfplgulisbfqlt.supabase.co",
     supabaseKey: "sb_publishable_3VihORaeFIigVODL4IorcA_JB3t28NY",
     coachKeyStore: "swb-coach-key",
+    pricesKey: "swb-prices-v1",
     lessonCalendarName: "Skate With Blake lesson",
   };
 
   /* Lesson types and pricing. 60-minute sessions, ice included, Northlake only. */
   const LESSON_TYPES = [
-    { id:"private", name:"Private", players:"1 player", min:1, max:1, price:140, priceLabel:"$140", per:"per lesson" },
-    { id:"semi", name:"Semi-Private", players:"2 players", min:2, max:2, price:90, priceLabel:"$90", per:"per player" },
-    { id:"group", name:"Small Group", players:"3 to 4 players", min:3, max:4, price:75, priceLabel:"$75", per:"per player" },
+    { id:"private", name:"Private", players:"1 player", min:1, max:1, price:150, priceLabel:"$150", per:"per lesson" },
+    { id:"semi", name:"Semi-Private", players:"2 players", min:2, max:2, price:100, priceLabel:"$100", per:"per player" },
+    { id:"group", name:"Small Group", players:"3 to 4 players", min:3, max:4, price:80, priceLabel:"$80", per:"per player" },
   ];
   const SESSION_MINUTES = 60;
   const lessonType = id => LESSON_TYPES.find(t=>t.id===id);
@@ -115,10 +116,28 @@ const SWB = (() => {
     if(!r.ok){const err=new Error((data&&data.message)||`Request failed (${r.status})`);err.status=r.status;throw err}
     return data;
   }
+  /* Prices: Chris edits them on the coach page; they live in the database.
+     The last known prices are cached so the page doesn't flash old numbers. */
+  function applyPrices(pr){
+    let changed=false;
+    if(!pr||typeof pr!=="object")return false;
+    LESSON_TYPES.forEach(t=>{const v=Math.round(Number(pr[t.id]));if(v>0&&v<5000&&v!==t.price){t.price=v;t.priceLabel="$"+v;changed=true}});
+    return changed;
+  }
+  applyPrices(load(CONFIG.pricesKey,null));
+  async function loadPrices(){
+    try{const pr=await api("get_prices",{});store(CONFIG.pricesKey,pr);return applyPrices(pr)}catch(e){return false}
+  }
+  function currentPrices(){return Object.fromEntries(LESSON_TYPES.map(t=>[t.id,t.price]))}
+  async function savePrices(k,pr){
+    const saved=await api("coach_save_prices",{k,prices:pr});
+    store(CONFIG.pricesKey,saved);applyPrices(saved);return saved;
+  }
+
   async function submitRequest(payload){
     const id=await api("submit_lesson_request",{payload});
     return {id};
   }
 
-  return {CONFIG,LESSON_TYPES,SESSION_MINUTES,lessonType,TRACKS,LEVELS,TRAVEL_AGES,SKILLS,getSessions,ymd,parseYmd,fmtTime,fmtDay,slotLabel,level,esc,load,store,api,submitRequest};
+  return {CONFIG,LESSON_TYPES,SESSION_MINUTES,lessonType,TRACKS,LEVELS,TRAVEL_AGES,SKILLS,getSessions,ymd,parseYmd,fmtTime,fmtDay,slotLabel,level,esc,load,store,api,submitRequest,loadPrices,currentPrices,savePrices};
 })();

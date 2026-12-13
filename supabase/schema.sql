@@ -1,7 +1,9 @@
 -- Skate With Blake: bookings backend (Supabase / Postgres)
 -- No sign-in. Tables are fully locked; everything goes through functions:
 --   * submit_lesson_request(payload)  - public booking form (add only)
+--   * get_prices() is public (the website reads prices).
 --   * coach_load(key) / coach_save_board(key, data) / coach_delete_request(key, id)
+--     and coach_save_prices(key, prices)
 --     need the coach's private link key. Only a SHA-256 hash of the key is stored.
 
 create table if not exists public.coach_keys (
@@ -105,3 +107,37 @@ grant execute on function public.submit_lesson_request(jsonb) to anon, authentic
 grant execute on function public.coach_load(text) to anon, authenticated;
 grant execute on function public.coach_save_board(text, jsonb) to anon, authenticated;
 grant execute on function public.coach_delete_request(text, text) to anon, authenticated;
+-- ---------- Prices (edited on the coach page, read by the website) ----------
+create table if not exists public.site_prices (
+  id int primary key default 1 check (id = 1),
+  prices jsonb not null default '{"private":150,"semi":100,"group":80}',
+  updated_at timestamptz not null default now()
+);
+insert into public.site_prices (id) values (1) on conflict (id) do nothing;
+alter table public.site_prices enable row level security;
+revoke all on public.site_prices from anon, authenticated;
+
+create or replace function public.get_prices() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select prices from public.site_prices where id = 1;
+$$;
+
+create or replace function public.coach_save_prices(k text, prices jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare clean jsonb := '{}'; f text; v numeric;
+begin
+  if not public.coach_key_ok(k) then raise exception 'not allowed'; end if;
+  foreach f in array array['private','semi','group'] loop
+    if jsonb_typeof(prices -> f) <> 'number' then raise exception 'invalid price'; end if;
+    v := (prices ->> f)::numeric;
+    if v <> trunc(v) or v < 1 or v > 2000 then raise exception 'invalid price'; end if;
+    clean := clean || jsonb_build_object(f, v::int);
+  end loop;
+  update public.site_prices set prices = clean, updated_at = now() where id = 1;
+  return clean;
+end $$;
+
+revoke all on function public.get_prices() from public;
+revoke all on function public.coach_save_prices(text, jsonb) from public;
+grant execute on function public.get_prices() to anon, authenticated;
+grant execute on function public.coach_save_prices(text, jsonb) to anon, authenticated;

@@ -212,6 +212,21 @@ select.sel{flex:1;min-width:0;width:100%;min-height:38px;padding:6px 32px 6px 10
   .agenda .none{color:var(--muted);font-size:14px;padding:2px 0 6px}
 }
 .side{display:grid;gap:16px}
+.price-form{max-width:560px;padding:8px 20px 20px}
+.pf-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 16px;padding:16px 0;border-bottom:1px solid var(--paint)}
+.pf-row label b{display:block;font:800 24px/1.1 var(--display);color:var(--navy)}
+.pf-row label span{font-size:14px;color:var(--muted)}
+.pf-in{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.pf-money{display:flex;align-items:center;border:2px solid var(--navy);border-radius:10px;background:#fff;padding:0 10px;height:52px}
+.pf-money:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+.pf-money em{font:800 22px var(--display);font-style:normal;color:var(--navy)}
+.pf-money input{width:72px;border:0;outline:0;font:800 26px var(--display);color:var(--navy);background:transparent;padding:0 0 0 4px;-moz-appearance:textfield}
+.pf-money input::-webkit-outer-spin-button,.pf-money input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.pf-row.invalid .pf-money{border-color:var(--red)}
+.pf-err{grid-column:1/-1;color:var(--red);font-size:13px;font-weight:600}
+.pf-foot{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-top:18px}
+.pf-status{font-size:14px;color:var(--muted)}
+.pf-note{margin-top:12px;max-width:560px}
 .card{background:#fff;border:1px solid var(--paint);border-radius:14px;padding:20px}
 .card h3{font-size:26px;margin-bottom:8px}
 .card p{color:var(--muted);font-size:15px}
@@ -277,6 +292,7 @@ dialog::backdrop{background:rgba(13,27,61,.55)}
       <a href="#requests" data-view="requests">Requests <span class="badge" id="badgeWaiting" hidden></span></a>
       <a href="#calendar" data-view="calendar">Calendar</a>
       <a href="#lessons" data-view="lessons">Lessons <span class="badge" id="badgeUnpaid" hidden></span></a>
+      <a href="#prices" data-view="prices">Prices</a>
     </nav>
     <a class="site" href="./">View site</a>
   </div>
@@ -392,6 +408,20 @@ dialog::backdrop{background:rgba(13,27,61,.55)}
       </div>
     </div>
     <div class="lessons" id="lessonList"></div>
+  </section>
+
+  <!-- ===== Prices ===== -->
+  <section class="view" id="view-prices" aria-labelledby="prTitle" hidden>
+    <div class="view-h">
+      <div><h2 id="prTitle">Prices</h2><p class="help">What players see on the website. 60-minute lessons, ice included. Changes show on the site right away.</p></div>
+    </div>
+    <form class="card price-form" id="priceForm" novalidate>
+      <div id="priceFields"></div>
+      <div class="pf-foot">
+        <button class="btn btn-red" type="submit" id="priceSave">Save prices</button>
+        <span class="pf-status" id="priceStatus" role="status"></span>
+      </div>
+    </form>
   </section>
 </main>
 
@@ -545,7 +575,7 @@ async function confirmLesson(sid){
 async function unconfirm(sid){const l=board.lessons[sid];if(!l)return;l.status="draft";if(l.gcalId){await gDelete(l.gcalId);delete l.gcalId}save();render()}
 
 /* ---------- Requests view ---------- */
-function reqDesc(r){const t=typeOf(fmtOf(r));if(t.id==="private")return"Private, $140";const base=`${t.name}, $${t.price}/player`;if(r.lesson.groupType==="friends")return`${base}, with ${r.friends.length} friend${r.friends.length===1?"":"s"}`;return`${base}, match me`}
+function reqDesc(r){const t=typeOf(fmtOf(r));if(t.id==="private")return`Private, ${t.priceLabel}`;const base=`${t.name}, $${t.price}/player`;if(r.lesson.groupType==="friends")return`${base}, with ${r.friends.length} friend${r.friends.length===1?"":"s"}`;return`${base}, match me`}
 function playerName(r){return `${esc(r.player.first)} ${esc(r.player.last)}${r.player.age?` <small>(${r.player.age})</small>`:""}${r.friends?.length?` <small>+ ${r.friends.map(f=>esc(f.name)).join(", ")}</small>`:""}`}
 function slotOption(r,s){const i=lessonInfo(s.id);let note="open";
   if(!s.available)note="taken";else if(i){const blocked=i.priv||fmtOf(r)==="private"||i.format!==fmtOf(r)||i.count+size(r)>i.cap||i.tracks[0]!==r.track||i.l.status==="confirmed";note=i.priv?"private lesson":`${i.type.name}, ${i.count} ${lvl(i.players[0].level).short}`;if(blocked)note+=", full"}
@@ -595,7 +625,7 @@ function renderSlots(){
       <div class="lesson-h"><b>${i.type.name}</b><div class="chips"><span class="chip ${h.track}">${TRACKS[h.track].name}</span>${fit}${i.format==="group"&&i.count<3?'<span class="chip warn">Needs 3+ players</span>':""}${conf?'<span class="chip ok">Confirmed</span>':""}</div></div>
       <ul class="members">${i.ms.map(r=>`<li><span>${playerName(r)} <small>${esc(levelText(r))}</small></span>${conf?"":`<button class="x" type="button" data-remove="${r.id}" aria-label="Move ${esc(r.player.first)} back to waiting">×</button>`}</li>`).join("")}</ul>
       ${clashLine}
-      <div class="lesson-f"><span class="cap">${i.priv?"1 player, $140":`${i.count} of ${i.cap} players, $${i.type.price}/player`}</span>
+      <div class="lesson-f"><span class="cap">${i.priv?`1 player, ${i.type.priceLabel}`:`${i.count} of ${i.cap} players, $${i.type.price}/player`}</span>
         <span class="row">${conf?`<button class="btn-quiet" data-unconfirm="${s.id}" type="button">Unconfirm</button><button class="btn btn-line btn-sm" data-msgs="${s.id}" type="button">Messages</button>`:`<button class="btn btn-red btn-sm" data-confirm="${s.id}" type="button">Confirm lesson</button>`}</span></div>
     </div></div>`;
   }
@@ -703,7 +733,7 @@ function messageFor(r,s,i){
   const who=youth?`${r.player.first}'s`:"Your";
   const handles=[CONFIG.zelle&&`Zelle ${CONFIG.zelle}`,CONFIG.venmo&&`Venmo ${CONFIG.venmo}`].filter(Boolean).join(" or ")||"Zelle or Venmo";
   const n=size(r),amt=owes(r);
-  const cost=i.priv?"$140":`$${amt}${n>1?` ($${i.type.price} x ${n} players)`:""}`;
+  const cost=i.priv?i.type.priceLabel:`$${amt}${n>1?` ($${i.type.price} x ${n} players)`:""}`;
   const players=[`${r.player.first} ${r.player.last}`,...(r.friends||[]).map(f=>f.name)].join(", ");
   const skills=(r.focus?.skills||[]).map(id=>SKILLS.find(x=>x.id===id)?.name).filter(Boolean).join(", ");
   const group=i.priv?"":others>0?`, skating with ${others} other ${lvl(i.players[0].level).short} player${others===1?"":"s"}`:"";
@@ -819,7 +849,7 @@ function renderGcard(){
 }
 
 /* ---------- Routing + render ---------- */
-const VIEWS=["requests","calendar","lessons"];
+const VIEWS=["requests","calendar","lessons","prices"];
 function currentView(){const h=location.hash.slice(1);return VIEWS.includes(h)?h:"requests"}
 function route(){
   const v=currentView();
@@ -914,8 +944,38 @@ $("#refreshBtn").addEventListener("click",()=>loadLive());
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")loadLive({quiet:true})});
 setInterval(()=>{if(document.visibilityState==="visible"&&!saving&&!dirty)loadLive({quiet:true})},60000);
 
+/* ---------- Prices ---------- */
+let pricesDirty=false;
+function renderPriceForm(){
+  if(pricesDirty)return;
+  $("#priceFields").innerHTML=SWB.LESSON_TYPES.map(t=>`<div class="pf-row" data-row="${t.id}">
+    <label for="pr-${t.id}"><b>${t.name}</b><span>${t.players}</span></label>
+    <div class="pf-in"><div class="pf-money"><em>$</em><input id="pr-${t.id}" name="${t.id}" type="number" inputmode="numeric" min="1" max="2000" step="1" value="${t.price}"></div>${t.id==="private"?"per lesson":"per player"}</div>
+  </div>`).join("");
+}
+$("#priceForm").addEventListener("input",e=>{pricesDirty=true;$("#priceStatus").textContent="Not saved yet";const r=e.target.closest(".pf-row");if(r){r.classList.remove("invalid");r.querySelector(".pf-err")?.remove()}});
+$("#priceForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const pr={};let bad=null;
+  SWB.LESSON_TYPES.forEach(t=>{
+    const inp=$("#pr-"+t.id),v=Number(inp.value),row=inp.closest(".pf-row");
+    if(!Number.isInteger(v)||v<1||v>2000){row.classList.add("invalid");if(!row.querySelector(".pf-err"))row.insertAdjacentHTML("beforeend",`<p class="pf-err">Enter a whole dollar amount, like 150.</p>`);bad=bad||inp}
+    pr[t.id]=v;
+  });
+  if(bad){bad.focus();return}
+  const btn=$("#priceSave");btn.disabled=true;btn.textContent="Saving…";
+  try{
+    await SWB.savePrices(COACH_KEY,pr);
+    pricesDirty=false;renderPriceForm();render();
+    $("#priceStatus").textContent="Saved. The website shows these prices now.";toast("Prices saved");
+  }catch(err){$("#priceStatus").textContent=/not allowed/.test(err.message)?"This coach link isn't valid anymore.":"Didn't save. Check your connection and try again."}
+  finally{btn.disabled=false;btn.textContent="Save prices"}
+});
+renderPriceForm();
+
 route();
 loadLive().then(ok=>{if(ok)route()});
+SWB.loadPrices().then(changed=>{if(changed){renderPriceForm();render()}});
 </script>
 </body>
 </html>
