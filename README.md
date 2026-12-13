@@ -57,11 +57,25 @@ Three tabs, with a summary across the top (waiting, draft groups, confirmed, wai
 
 No client secret is needed. The sign-in runs in the browser with Google's own popup, and the token stays in memory. While the app is in "testing" mode, only the listed test users can connect, which is fine for Chris. Making it public later requires Google's app verification.
 
+## Backend (Supabase)
+
+Project **Skate With Blake US** (us-east-1), in its own Supabase account. The setup is in `supabase/schema.sql`.
+
+- **Booking form:** calls `submit_lesson_request()`. That's the only thing the public can do. It adds a booking and can't read anything.
+- **Coach page:** no sign-in. Chris opens his **private coach link**, which carries a secret key. The page keeps the key on his device and loads and saves through `coach_load()`, `coach_save_board()` and `coach_delete_request()`. The database only stores a SHA-256 hash of the key. Without the key, the coach page shows nothing.
+- **Tables** (`lesson_requests`, `board_state`, `coach_keys`) have RLS on and no grants to `anon`/`authenticated`.
+- **New link:** to issue a new link (e.g. if it leaks), run this in the SQL editor:
+  ```sql
+  delete from public.coach_keys;
+  with t as (select encode(extensions.gen_random_bytes(24), 'hex') as k),
+   ins as (insert into public.coach_keys (key_hash) select encode(extensions.digest(k, 'sha256'), 'hex') from t)
+  select k from t;
+  ```
+  The new link is `https://skatewithblake.com/coach.html#k=<key>`.
+- **Never commit the key.** The publishable key in `data.js` is meant to be public.
+
 ## Status
 
-Front end only. The backend comes next.
-
-- **Requests and board state live in the browser.** Right now `SWB.submitRequest()` in `data.js` saves to localStorage so the coach board can show them in the same browser. Swap in the API call.
-- **The coach board needs a login** before real requests flow into it.
-- **The ice schedule is sample data:** `PRO_TIME_WEEKLY` / `getSessions()` in `data.js`.
+- The ice schedule is still sample data (`PRO_TIME_WEEKLY` in `data.js`).
 - The Zelle and Venmo handles (`CONFIG.zelle`, `CONFIG.venmo`) and the cancellation policy still need Chris's input.
+- New-booking email alerts aren't set up yet.

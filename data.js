@@ -25,6 +25,9 @@ const SWB = (() => {
        Until this is set, the coach page still offers per-lesson "Add to Google
        Calendar" links and an .ics download. */
     googleClientId: "",
+    supabaseUrl: "https://qgmdscxfplgulisbfqlt.supabase.co",
+    supabaseKey: "sb_publishable_3VihORaeFIigVODL4IorcA_JB3t28NY",
+    coachKeyStore: "swb-coach-key",
     lessonCalendarName: "Skate With Blake lesson",
   };
 
@@ -104,15 +107,18 @@ const SWB = (() => {
   function load(key,fallback){try{const v=JSON.parse(localStorage.getItem(key)||"null");return v??fallback}catch(e){return fallback}}
   function store(key,val){try{localStorage.setItem(key,JSON.stringify(val))}catch(e){}}
 
-  /* Backend hook for the booking page. Replace with a fetch() to your API. */
+  /* Backend: Supabase. The publishable key is meant to be public; the tables are
+     locked and only reachable through the database functions in supabase/schema.sql. */
+  async function api(fn,body){
+    const r=await fetch(`${CONFIG.supabaseUrl}/rest/v1/rpc/${fn}`,{method:"POST",headers:{apikey:CONFIG.supabaseKey,"Content-Type":"application/json"},body:JSON.stringify(body||{})});
+    const text=await r.text();let data=null;try{data=text?JSON.parse(text):null}catch(e){data=text}
+    if(!r.ok){const err=new Error((data&&data.message)||`Request failed (${r.status})`);err.status=r.status;throw err}
+    return data;
+  }
   async function submitRequest(payload){
-    // return fetch('/api/lesson-requests',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).then(r=>{if(!r.ok)throw new Error();return r.json()});
-    console.log("[Skate With Blake] lesson request", payload);
-    await new Promise(r=>setTimeout(r,600));
-    const id="SWB-"+Math.random().toString(36).slice(2,7).toUpperCase();
-    const list=load(CONFIG.requestsKey,[]); list.push({...payload,id,status:"pending"}); store(CONFIG.requestsKey,list);
+    const id=await api("submit_lesson_request",{payload});
     return {id};
   }
 
-  return {CONFIG,LESSON_TYPES,SESSION_MINUTES,lessonType,TRACKS,LEVELS,TRAVEL_AGES,SKILLS,getSessions,ymd,parseYmd,fmtTime,fmtDay,slotLabel,level,esc,load,store,submitRequest};
+  return {CONFIG,LESSON_TYPES,SESSION_MINUTES,lessonType,TRACKS,LEVELS,TRAVEL_AGES,SKILLS,getSessions,ymd,parseYmd,fmtTime,fmtDay,slotLabel,level,esc,load,store,api,submitRequest};
 })();
