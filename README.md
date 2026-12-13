@@ -59,6 +59,10 @@ No client secret is needed. The sign-in runs in the browser with Google's own po
 
 Chris can change prices anytime on the coach page (**Prices** tab). They're saved in Supabase (`site_prices`), and the website loads them on every visit. The numbers in `data.js` are only the fallback.
 
+## New-booking emails
+
+Every booking emails Chris at Skatewithblake7@gmail.com through FormSubmit (formsubmit.co), sent from the visitor's browser right after the booking is saved. The first email needs a one-time **Activate** click in that inbox. After that, `CONFIG.notifyEmail` can be swapped for the random alias FormSubmit provides, so the address isn't in the page source. If an email ever fails, the booking is still saved and shows on the coach board.
+
 ## Backend (Supabase)
 
 Project **Skate With Blake US** (us-east-1), in its own Supabase account. The setup is in `supabase/schema.sql`.
@@ -80,4 +84,3 @@ Project **Skate With Blake US** (us-east-1), in its own Supabase account. The se
 
 - The ice schedule is still sample data (`PRO_TIME_WEEKLY` in `data.js`).
 - The Zelle and Venmo handles (`CONFIG.zelle`, `CONFIG.venmo`) and the cancellation policy still need Chris's input.
-- New-booking email alerts aren't set up yet.

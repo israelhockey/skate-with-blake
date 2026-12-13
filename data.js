@@ -29,6 +29,10 @@ const SWB = (() => {
     supabaseKey: "sb_publishable_3VihORaeFIigVODL4IorcA_JB3t28NY",
     coachKeyStore: "swb-coach-key",
     pricesKey: "swb-prices-v1",
+    /* New-booking emails to Chris, sent through FormSubmit (formsubmit.co).
+       After the first email is activated, this can be swapped for the private
+       alias FormSubmit gives, so the address isn't in the page source. */
+    notifyEmail: "Skatewithblake7@gmail.com",
     lessonCalendarName: "Skate With Blake lesson",
   };
 
@@ -136,8 +140,60 @@ const SWB = (() => {
 
   async function submitRequest(payload){
     const id=await api("submit_lesson_request",{payload});
+    notifyCoach(payload,id); // the booking is already saved; the email is a heads-up
     return {id};
   }
 
-  return {CONFIG,LESSON_TYPES,SESSION_MINUTES,lessonType,TRACKS,LEVELS,TRAVEL_AGES,SKILLS,getSessions,ymd,parseYmd,fmtTime,fmtDay,slotLabel,level,esc,load,store,api,submitRequest,loadPrices,currentPrices,savePrices};
+  /* Email Chris the booking details. Never blocks or breaks the booking. */
+  function bookingEmail(p,id){
+    const t=lessonType(p.lesson?.format)||{};
+    const lv=level(p.player?.level);
+    const name=`${p.player?.first||""} ${p.player?.last||""}`.trim();
+    const track=p.track==="youth"?"Youth":"Adult";
+    const shared=p.lesson?.format!=="private";
+    const money=n=>"$"+Number(n||0);
+    const lessonTxt=`${t.name||p.lesson?.name||""} (${p.lesson?.players||1} player${(p.lesson?.players||1)>1?"s":""})`
+      +(shared?(p.lesson?.groupType==="friends"?", bringing friends":", match me with players"):"");
+    const priceTxt=shared?`${money(p.lesson?.pricePerPlayer)} per player`+(p.lesson?.groupType==="friends"?`, ${money(p.lesson?.priceTotal)} total`:""):money(p.lesson?.priceTotal);
+    const times=p.availability?.flexible
+      ? `None of the listed times work. Availability: ${p.availability?.note||"(not given)"}`
+      : (p.availability?.slots||[]).map(x=>slotLabel(x)).join("\n");
+    const skills=(p.focus?.skills||[]).map(id=>SKILLS.find(k=>k.id===id)?.name||id).join(", ");
+    const levelTxt=(lv?lv.name:p.player?.level||"")+(p.player?.travelAgeGroup?` (${p.player.travelAgeGroup})`:"");
+    const f={
+      _subject:`New lesson request: ${name}, ${track} ${t.name||""}`,
+      _template:"table",
+      _captcha:"false",
+      "Request ID":id,
+      "Lesson":lessonTxt,
+      "Price":priceTxt,
+      "Adult or youth":track,
+      "Player":name+(p.player?.age?`, age ${p.player.age}`:""),
+      "Level":levelTxt,
+      "Position":p.player?.position||"",
+      "Shoots":p.player?.shoots||"",
+    };
+    if(p.friends?.length)f["Friends"]=p.friends.map(x=>x.name).join(", ");
+    f["Skills"]=skills||"(none picked)";
+    f["Times that work"]=times||"(none picked)";
+    if(p.track==="youth")f["Parent / contact"]=p.contact?.name||"";
+    f["Phone"]=p.contact?.phone||"";
+    f["Email"]=p.contact?.email||"";
+    if(p.notes)f["Notes"]=p.notes;
+    f["Coach board"]="Open your coach link to group and confirm this request.";
+    if(p.contact?.email)f._replyto=p.contact.email;
+    return f;
+  }
+  function notifyCoach(payload,id){
+    if(!CONFIG.notifyEmail)return;
+    try{
+      fetch(`https://formsubmit.co/ajax/${encodeURIComponent(CONFIG.notifyEmail)}`,{
+        method:"POST",keepalive:true,
+        headers:{"Content-Type":"application/json",Accept:"application/json"},
+        body:JSON.stringify(bookingEmail(payload,id)),
+      }).catch(()=>{});
+    }catch(e){}
+  }
+
+  return {CONFIG,LESSON_TYPES,SESSION_MINUTES,lessonType,TRACKS,LEVELS,TRAVEL_AGES,SKILLS,getSessions,ymd,parseYmd,fmtTime,fmtDay,slotLabel,level,esc,load,store,api,submitRequest,bookingEmail,loadPrices,currentPrices,savePrices};
 })();
