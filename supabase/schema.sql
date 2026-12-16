@@ -225,3 +225,72 @@ select cron.schedule('swb-protime-collect', '3 * * * *', $$select public.pro_tim
 
 -- First fetch now.
 select public.pro_time_request() as first_request;
+-- ---------- New-booking emails (sent by the database) ----------
+-- The email carries a one-tap link that opens the request on the coach board,
+-- so the coach key lives here (locked, never readable from the website).
+create table if not exists public.coach_secret (
+  id int primary key default 1 check (id = 1),
+  coach_key text not null,
+  notify_email text not null default 'Skatewithblake7@gmail.com'
+);
+alter table public.coach_secret enable row level security;
+revoke all on public.coach_secret from anon, authenticated;
+
+create or replace function public.send_booking_email(pid text, mail jsonb) returns bigint
+language plpgsql security definer set search_path = public, extensions as $$
+declare sec record; body jsonb; n int := 0; e jsonb; lbl text; val text;
+begin
+  select * into sec from public.coach_secret where id = 1;
+  if not found then return null; end if;
+  -- FormSubmit lists fields in the order received; jsonb sorts keys by length,
+  -- so each label is padded one space longer than the last (spaces don't show).
+  body := jsonb_build_object(
+    '_subject', left(coalesce(nullif(mail->>'subject',''), 'New lesson request'), 150),
+    '_template', 'table', '_captcha', 'false');
+  if coalesce(mail->>'replyto','') ~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$' then
+    body := body || jsonb_build_object('_replyto', mail->>'replyto');
+  end if;
+  body := body || jsonb_build_object(rpad('Open this request', 60 + n),
+    'https://skatewithblake.com/coach.html#k=' || sec.coach_key || '&r=' || pid); n := n + 1;
+  body := body || jsonb_build_object(rpad('Request ID', 60 + n), pid); n := n + 1;
+  for e in select x from jsonb_array_elements(coalesce(mail->'rows','[]')) with ordinality t(x, i) order by i limit 20 loop
+    lbl := left(coalesce(e->>0, ''), 40); val := left(coalesce(e->>1, ''), 1000);
+    continue when lbl = '' or left(lbl, 1) = '_';
+    body := body || jsonb_build_object(rpad(lbl, 60 + n), val); n := n + 1;
+  end loop;
+  body := body || jsonb_build_object(rpad('Next steps', 60 + n),
+    '1) Tap the link at the top. 2) Pick the time and tap Confirm. 3) Send the text that opens. Book the Pro Time with Northlake too.');
+  return net.http_post(
+    url := 'https://formsubmit.co/ajax/' || sec.notify_email,
+    body := body,
+    headers := jsonb_build_object('Content-Type','application/json','Accept','application/json',
+                                  'Origin','https://skatewithblake.com','Referer','https://skatewithblake.com/'),
+    timeout_milliseconds := 150000);
+end $$;
+revoke all on function public.send_booking_email(text, jsonb) from public, anon, authenticated;
+
+create or replace function public.submit_lesson_request(payload jsonb) returns text
+language plpgsql security definer set search_path = public as $$
+declare pid text;
+begin
+  if payload is null or jsonb_typeof(payload) <> 'object' then raise exception 'invalid request'; end if;
+  if octet_length(payload::text) > 20000 then raise exception 'request too large'; end if;
+  if coalesce(payload #>> '{player,first}', '') = '' or coalesce(payload #>> '{contact,phone}', '') = '' then
+    raise exception 'missing details';
+  end if;
+  if coalesce(payload ->> 'track', '') not in ('adult', 'youth') then raise exception 'invalid track'; end if;
+  if coalesce(payload #>> '{lesson,format}', '') not in ('private', 'semi', 'group') then raise exception 'invalid lesson type'; end if;
+  if (select count(*) from public.lesson_requests where created_at > now() - interval '10 minutes') >= 30 then
+    raise exception 'too many requests, please try again in a few minutes';
+  end if;
+  pid := 'SWB-' || upper(substr(md5(random()::text || clock_timestamp()::text), 1, 6));
+  insert into public.lesson_requests (public_id, data) values (pid, payload - 'id' - 'status' - 'demo' - '_email');
+  if jsonb_typeof(payload -> '_email') = 'object' then
+    begin
+      perform public.send_booking_email(pid, payload -> '_email');
+    exception when others then null; -- never lose a booking over an email
+    end;
+  end if;
+  return pid;
+end;
+$$;

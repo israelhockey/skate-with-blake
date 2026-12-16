@@ -65,7 +65,7 @@ The booking form and coach board use Northlake's real Hockey Pro Time sessions. 
 
 ## New-booking emails
 
-Every booking emails Chris at Skatewithblake7@gmail.com through FormSubmit (formsubmit.co), sent from the visitor's browser right after the booking is saved. The first email needs a one-time **Activate** click in that inbox. After that, `CONFIG.notifyEmail` can be swapped for the random alias FormSubmit provides, so the address isn't in the page source. If an email ever fails, the booking is still saved and shows on the coach board.
+When a booking is saved, the database (`send_booking_email`, via `pg_net`) emails Chris at the address in `coach_secret.notify_email` through FormSubmit (formsubmit.co). The email starts with an **Open this request** link (his private link plus `&r=<request id>`), which opens that request on the coach board with Text, Call and one-tap Confirm. The address and the coach key live only in the locked `coach_secret` table, never in the site code. If an email ever fails, the booking is still saved and shows on the coach board.
 
 ## Backend (Supabase)
 
@@ -81,7 +81,7 @@ Project **Skate With Blake US** (us-east-1), in its own Supabase account. The se
    ins as (insert into public.coach_keys (key_hash) select encode(extensions.digest(k, 'sha256'), 'hex') from t)
   select k from t;
   ```
-  The new link is `https://skatewithblake.com/coach.html#k=<key>`.
+  The new link is `https://skatewithblake.com/coach.html#k=<key>`. Also save the new key for the booking emails: `update public.coach_secret set coach_key = '<key>';`
 - **Never commit the key.** The publishable key in `data.js` is meant to be public.
 
 ## Status

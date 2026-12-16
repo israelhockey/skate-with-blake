@@ -134,6 +134,10 @@ p{margin:0}
 .req .chips{margin-top:8px}
 .req .why{font-size:13px;color:var(--warn);font-weight:600;margin-top:8px}
 .req details{margin-top:8px;font-size:14px}
+.req-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.req-acts .btn{flex:1 1 0;justify-content:center;min-width:0}
+.req-hint{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.4}
+.req.focus,.slot.focus,article.focus{outline:3px solid var(--blue);outline-offset:3px;transition:outline-color .3s}
 .req summary{cursor:pointer;color:var(--blue);font-weight:600}
 .req dl{margin:8px 0 0;display:grid;grid-template-columns:90px 1fr;gap:4px 10px}
 .req dt{color:var(--muted)}
@@ -577,10 +581,35 @@ async function unconfirm(sid){const l=board.lessons[sid];if(!l)return;l.status="
 /* ---------- Requests view ---------- */
 function reqDesc(r){const t=typeOf(fmtOf(r));if(t.id==="private")return`Private, ${t.priceLabel}`;const base=`${t.name}, $${t.price}/player`;if(r.lesson.groupType==="friends")return`${base}, with ${r.friends.length} friend${r.friends.length===1?"":"s"}`;return`${base}, match me`}
 function playerName(r){return `${esc(r.player.first)} ${esc(r.player.last)}${r.player.age?` <small>(${r.player.age})</small>`:""}${r.friends?.length?` <small>+ ${r.friends.map(f=>esc(f.name)).join(", ")}</small>`:""}`}
-function slotOption(r,s){const i=lessonInfo(s.id);let note="open";
+function firstName(r){return (r.contact?.name||r.player?.first||"").trim().split(/\s+/)[0]||"there"}
+function quickMsg(r){
+  const t=typeOf(fmtOf(r)),youth=r.track==="youth";
+  return `Hi ${firstName(r)}! Coach Blake here. Got your ${t.name.toLowerCase()} lesson request${youth?` for ${r.player.first}`:""}. I'll lock in the ice and text you the confirmation shortly.`;
+}
+function telHref(r){let d=(r.contact?.phone||"").replace(/\D/g,"");if(d.length===10)d="1"+d;return `tel:+${d}`}
+function confirmNow(reqId){
+  const v=$("#as-"+reqId)?.value;if(!v){toast("Pick a time first");return}
+  assign(reqId,v);
+  const cur=lessonOf(reqId);if(cur&&cur[0]===v)confirmLesson(v);
+}
+let OPEN_REQ="";
+function openRequest(id){
+  const r=byId(id);if(!r){toast("That request isn't on the board anymore");return}
+  const cur=lessonOf(id);
+  if(cur&&board.lessons[cur[0]]?.status==="confirmed"){history.replaceState(null,"",location.pathname+"#lessons");route();toast(`${r.player.first}'s lesson is already confirmed`);return}
+  history.replaceState(null,"",location.pathname+"#requests");route();
+  filter="all";$$("[data-filter]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.filter==="all"));
+  setSub(cur?"slots":"waiting");render();
+  const el=cur?document.querySelector(`[data-confirm="${cur[0]}"]`)?.closest("article,.slot"):document.querySelector(`[data-req="${id}"]`);
+  if(!el)return;
+  el.classList.add("focus");el.querySelector("details")?.setAttribute("open","");
+  setTimeout(()=>el.scrollIntoView({behavior:"smooth",block:"start"}),60);
+  setTimeout(()=>el.classList.remove("focus"),6000);
+}
+function slotOption(r,s,sel){const i=lessonInfo(s.id);let note="open";
   if(!s.available)note="taken";else if(i){const blocked=i.priv||fmtOf(r)==="private"||i.format!==fmtOf(r)||i.count+size(r)>i.cap||i.tracks[0]!==r.track||i.l.status==="confirmed";note=i.priv?"private lesson":`${i.type.name}, ${i.count} ${lvl(i.players[0].level).short}`;if(blocked)note+=", full"}
   if(clashFor(s.id))note+=", calendar clash";
-  return `<option value="${s.id}">${fmtDay(s.date)}, ${fmtTime(s.start)} (${note})</option>`}
+  return `<option value="${s.id}"${sel?" selected":""}>${fmtDay(s.date)}, ${fmtTime(s.start)} (${note})</option>`}
 function renderWaiting(){
   const list=REQ.filter(r=>!lessonOf(r.id)&&(filter==="all"||r.track===filter));
   $("#wCount").textContent=`${list.length} request${list.length===1?"":"s"}`;
@@ -589,11 +618,14 @@ function renderWaiting(){
   $("#waiting").innerHTML=list.sort((a,b)=>ord(a)-ord(b)).map(r=>{
     const slots=(r.availability?.slots||[]).map(s=>slotOf(s.id)||{...s,available:false});
     const lonely=r.lesson.groupType==="match"&&!REQ.some(o=>o.id!==r.id&&o.track===r.track&&Math.abs(lvl(o.player.level).order-lvl(r.player.level).order)<=1&&o.availability?.slots?.some(s=>canMake(r,s.id)));
-    return `<article class="req ${lonely?"flag":""}">
+    const choices=slots.length?slots:(r.availability?.flexible?open:[]);
+    const oneTap=fmtOf(r)==="private"||r.lesson.groupType==="friends";
+    return `<article class="req ${lonely?"flag":""}" data-req="${esc(r.id)}">
       <div class="req-top"><div><div class="req-name">${playerName(r)}</div><div class="req-meta">${reqDesc(r)}</div></div>${r.submittedAt&&Date.now()-new Date(r.submittedAt)<48*3600e3?'<span class="chip ok">New</span>':""}</div>
       <div class="chips"><span class="chip ${r.track}">${TRACKS[r.track].name}</span><span class="chip level">${esc(levelText(r))}</span><span class="chip">Can make ${slots.length||"no"} time${slots.length===1?"":"s"}</span></div>
       ${lonely?`<p class="why">No players at this level share a time yet.</p>`:""}
       ${r.availability?.flexible?`<p class="why">Flexible: ${esc(r.availability.note)}</p>`:""}
+      <div class="req-acts"><a class="btn btn-line btn-sm" href="${smsHref(r,quickMsg(r))}">Text ${esc(firstName(r))}</a><a class="btn btn-line btn-sm" href="${telHref(r)}">Call</a></div>
       <details><summary>Details</summary><dl>
         <dt>Times</dt><dd>${slots.map(s=>esc(slotLabel(s))).join("<br>")||"None picked"}</dd>
         <dt>Focus</dt><dd>${(r.focus?.skills||[]).map(id=>SKILLS.find(s=>s.id===id)?.name).filter(Boolean).join(", ")||"Not set"}</dd>
@@ -601,7 +633,8 @@ function renderWaiting(){
         ${r.notes?`<dt>Notes</dt><dd>${esc(r.notes)}</dd>`:""}
         <dt>Booked</dt><dd>${r.submittedAt?new Date(r.submittedAt).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):""} <span style="color:var(--muted)">(${esc(r.id)})</span></dd>
       </dl><button class="btn-quiet" data-del="${esc(r.id)}" type="button" style="margin-top:8px;padding:0;color:var(--red)">Remove request</button></details>
-      ${slots.length?`<div class="assign"><label class="sr-only" for="as-${r.id}">Put ${esc(r.player.first)} in a time</label><select class="sel" id="as-${r.id}"><option value="">Put in a time…</option>${slots.map(s=>slotOption(r,s)).join("")}</select><button class="btn btn-line btn-sm" data-assign="${r.id}" type="button">Add</button></div>`:""}
+      ${choices.length?`<div class="assign"><label class="sr-only" for="as-${r.id}">Put ${esc(r.player.first)} in a time</label><select class="sel" id="as-${r.id}"><option value="">${slots.length?"Pick a time…":"Pick any open time…"}</option>${choices.map(s=>slotOption(r,s,slots.length===1&&s.available)).join("")}</select>${oneTap?`<button class="btn btn-red btn-sm" data-confirmnow="${r.id}" type="button">Confirm</button>`:`<button class="btn btn-line btn-sm" data-assign="${r.id}" type="button">Add</button>`}</div>
+      ${oneTap?`<p class="req-hint">Pick the time, tap Confirm, then send the text. Book the Pro Time with Northlake too.</p>`:`<p class="req-hint">Add players at the same level to one time, then confirm it under Ice times.</p>`}`:`<p class="req-hint">No Pro Time picked. Text ${esc(firstName(r))} to find a time.</p>`}
     </article>`}).join("");
 }
 function renderSlots(){
@@ -865,6 +898,7 @@ document.addEventListener("click",e=>{
   if(b=q("[data-assign]")){const v=$("#as-"+b.dataset.assign).value;if(!v){toast("Pick a time first");return}assign(b.dataset.assign,v);return}
   if(b=q("[data-remove]")){unassign(b.dataset.remove);return}
   if(b=q("[data-confirm]")){confirmLesson(b.dataset.confirm);return}
+  if(b=q("[data-confirmnow]")){confirmNow(b.dataset.confirmnow);return}
   if(b=q("[data-unconfirm]")){if($("#dlg").open)$("#dlg").close();unconfirm(b.dataset.unconfirm);return}
   if(b=q("[data-msgs]")){openMessages(b.dataset.msgs);return}
   if(b=q("[data-ev]")){openSlotDetail(b.dataset.ev);return}
@@ -897,12 +931,13 @@ $("#gDisconnect").addEventListener("click",gDisconnect);
 $("#gShow").addEventListener("change",e=>{gcal.show=e.target.checked;saveG();render()});
 $("#gAuto").addEventListener("change",e=>{gcal.auto=e.target.checked;saveG();if(gcal.auto&&gcal.connected)gSyncAll(false)});
 $("#icsAll").addEventListener("click",icsAll);
-addEventListener("hashchange",()=>{if(/k=[0-9a-f]{32,}/i.test(location.hash)){location.reload();return}route()});
+addEventListener("hashchange",()=>{if(/k=[0-9a-f]{32,}/i.test(location.hash)){location.reload();return}const rq=location.hash.match(/r=(SWB-[0-9A-F]{4,8})/i);if(rq){openRequest(rq[1].toUpperCase());return}route()});
 
 /* ---------- Private link + live data ---------- */
 let COACH_KEY="";
 (function readKey(){
   const m=location.hash.match(/k=([0-9a-f]{32,})/i);
+  const rq=location.hash.match(/r=(SWB-[0-9A-F]{4,8})/i);if(rq)OPEN_REQ=rq[1].toUpperCase();
   if(m){COACH_KEY=m[1];try{localStorage.setItem(CONFIG.coachKeyStore,COACH_KEY)}catch(e){}history.replaceState(null,"",location.pathname+"#requests")}
   else{try{COACH_KEY=localStorage.getItem(CONFIG.coachKeyStore)||""}catch(e){}}
 })();
@@ -915,7 +950,7 @@ function showLocked(msg){
 }
 let lastIds=null;
 async function loadLive({quiet}={}){
-  if(!COACH_KEY){showLocked("Open this page with Chris's private coach link. It only works from that link.");return false}
+  if(!COACH_KEY){showLocked("Open this page from the link in a booking email, or from Chris's private coach link. It only works from those links.");return false}
   try{
     if(!quiet)setSync("Loading bookings…");
     const d=await SWB.api("coach_load",{k:COACH_KEY});
@@ -974,9 +1009,10 @@ $("#priceForm").addEventListener("submit",async e=>{
 renderPriceForm();
 
 route();
-loadLive().then(ok=>{if(ok)route()});
+const sessionsReady=SWB.loadSessions().then(()=>{open=sessions.filter(s=>s.available)});
+Promise.all([loadLive(),sessionsReady]).then(([ok])=>{if(!ok)return;render();route();if(OPEN_REQ){const id=OPEN_REQ;OPEN_REQ="";openRequest(id)}});
 SWB.loadPrices().then(changed=>{if(changed){renderPriceForm();render()}});
-SWB.loadSessions().then(()=>{open=sessions.filter(s=>s.available);render();route()});
+
 </script>
 </body>
 </html>
