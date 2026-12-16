@@ -59,6 +59,14 @@ No client secret is needed. The sign-in runs in the browser with Google's own po
 
 Chris can change prices anytime on the coach page (**Prices** tab). They're saved in Supabase (`site_prices`), and the website loads them on every visit. The numbers in `data.js` are only the fallback.
 
+## Coach board: managing players
+
+- **Add player:** for someone who called or texted. It saves through `coach_add_request()`, with no email.
+- **Remove:** on every request card. It deletes the request.
+- **Group:** tap Add on several players for the same time. The lesson type follows the head count (1 Private, 2 Semi-Private, 3 to 4 Small Group), and so does the price. Overrides are saved in `board.fmt`. A player's lesson type can also be changed under Details.
+- **Change time:** on any lesson, draft or confirmed. A confirmed lesson that's moved opens new-time texts for everyone.
+- **Payments:** Venmo, Zelle and cash are set in Prices and payment (`board.pay`). Each player's charge can be edited on the Lessons tab (`board.amt`). Confirmation and reminder texts link to `pay.html`, which has the amount, a Venmo button with the amount filled in, and Zelle with a copy button.
+
 ## Ice times (Northlake Pro Time)
 
 The booking form and coach board use Northlake's real Hockey Pro Time sessions. Every hour, a Supabase cron job (`pg_cron` + `pg_net`) reads the rink's Finnly registration page (activity 31928) and saves the session list in `pro_time`. The site reads it with `get_pro_time()`. Sessions with 0 spots left (6 coaches already booked) show as Full. If Northlake's page ever changes or can't be reached, the last good list stays up and `pro_time.last_error` says why.

@@ -381,3 +381,21 @@ revoke all on function public.send_booking_email(text, jsonb) from public, anon,
 
 select cron.unschedule(jobid) from cron.job where jobname = 'swb-email-outbox';
 select cron.schedule('swb-email-outbox', '* * * * *', $$select public.email_outbox_process()$$);
+-- ---------- Coach: add a player by hand (no email) ----------
+create or replace function public.coach_add_request(k text, payload jsonb) returns text
+language plpgsql security definer set search_path = public as $$
+declare pid text;
+begin
+  if not public.coach_key_ok(k) then raise exception 'not allowed'; end if;
+  if payload is null or jsonb_typeof(payload) <> 'object' or octet_length(payload::text) > 20000 then raise exception 'invalid request'; end if;
+  if coalesce(payload #>> '{player,first}', '') = '' then raise exception 'missing details'; end if;
+  if coalesce(payload ->> 'track', '') not in ('adult', 'youth') then raise exception 'invalid track'; end if;
+  if coalesce(payload #>> '{lesson,format}', '') not in ('private', 'semi', 'group') then raise exception 'invalid lesson type'; end if;
+  pid := 'SWB-' || upper(substr(md5(random()::text || clock_timestamp()::text), 1, 6));
+  insert into public.lesson_requests (public_id, data)
+    values (pid, (payload - 'id' - 'status' - 'demo' - '_email') || jsonb_build_object('source', 'coach'));
+  return pid;
+end $$;
+revoke all on function public.coach_add_request(text, jsonb) from public;
+grant execute on function public.coach_add_request(text, jsonb) to anon, authenticated;
+select 'ok' as coach_add_request;

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pay for your lesson · Skate With Blake</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Pay Coach Blake for your hockey lesson by Venmo, Zelle or cash.">
+<meta property="og:title" content="Pay for your lesson · Skate With Blake">
+<meta property="og:description" content="Venmo, Zelle or cash. Hockey lessons at StarCenter Northlake.">
+<meta property="og:image" content="https://skatewithblake.com/og-image.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0D1B3D;--ice:#EEF3F6;--blue:#2456C8;--red:#D2202F;--red-dark:#B01A27;--paint:#C5D1DA;--muted:#4F5D78;--ok:#1D7A4D;
+  --display:"Big Shoulders Display","Big Shoulders",Impact,sans-serif;--body:"Public Sans",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+body{font:400 16px/1.5 var(--body);color:var(--navy);background:var(--ice);min-height:100vh}
+header{background:var(--navy);padding:14px 20px}
+header a{display:inline-block;color:#fff;text-decoration:none;font:800 20px/1 var(--display);letter-spacing:.02em;border:2px solid #fff;padding:6px 10px}
+main{max-width:480px;margin:0 auto;padding:28px 20px 48px}
+h1{font:800 44px/.95 var(--display);margin-bottom:6px}
+.for{color:var(--muted);font-size:16px}
+.amount{margin:22px 0 24px;background:#fff;border:2px solid var(--navy);border-radius:14px;padding:18px 20px;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.amount span{font-size:14px;font-weight:600;color:var(--muted)}
+.amount b{font:900 52px/1 var(--display)}
+.way{background:#fff;border:1px solid var(--paint);border-radius:14px;padding:18px 20px;margin-top:12px}
+.way h2{font:800 26px/1 var(--display);margin-bottom:6px}
+.way p{font-size:15px;color:var(--muted)}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;height:54px;margin-top:14px;border-radius:999px;border:2px solid var(--navy);background:#fff;color:var(--navy);font:700 17px var(--body);text-decoration:none;cursor:pointer}
+.btn-red{background:var(--red);border-color:var(--red);color:#fff}
+.btn-red:active{background:var(--red-dark)}
+.btn:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.handle{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;background:var(--ice);border-radius:10px;padding:12px 14px}
+.handle b{font-size:18px;word-break:break-all}
+.handle button{flex:0 0 auto;height:40px;padding:0 16px;border-radius:999px;border:2px solid var(--navy);background:#fff;font:700 14px var(--body);color:var(--navy);cursor:pointer}
+.note{margin-top:22px;font-size:14px;color:var(--muted);text-align:center}
+.empty{background:#fff;border-radius:14px;padding:22px;margin-top:20px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--navy);color:#fff;padding:12px 20px;border-radius:999px;font-weight:600;transition:.2s}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header><a href="./">SKATE WITH BLAKE</a></header>
+<main id="main">
+  <h1>Pay for your lesson</h1>
+  <p class="for" id="for"></p>
+  <div class="amount" id="amountBox"><span>Amount</span><b id="amount"></b></div>
+  <div id="ways"></div>
+  <p class="note">Questions? Text Coach Blake back. See you on the ice.</p>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+/* Link format: pay.html?a=150&f=Austin%2C+Thu+Dec+24+7am&v=venmoUser&z=zelle&c=1 */
+const q=new URLSearchParams(location.search);
+const clean=(s,n)=>(s||"").replace(/[<>]/g,"").slice(0,n);
+const amt=Math.round(Number(q.get("a")));
+const forTxt=clean(q.get("f"),80), venmo=clean(q.get("v"),40).replace(/^@/,"").replace(/[^\w-]/g,""), zelle=clean(q.get("z"),60), cash=q.get("c")==="1";
+const esc=s=>s.replace(/[&"']/g,c=>({"&":"&amp;",'"':"&quot;","'":"&#39;"}[c]));
+const ways=[];
+if(amt>0)document.getElementById("amount").textContent="$"+amt;else document.getElementById("amountBox").hidden=true;
+document.getElementById("for").textContent=forTxt?`Hockey lesson: ${forTxt}`:"Hockey lesson with Coach Blake";
+const note=encodeURIComponent(`Hockey lesson${forTxt?" - "+forTxt:""}`);
+if(venmo)ways.push(`<section class="way"><h2>Venmo</h2><p>Opens Venmo with the amount filled in. Just tap Pay.</p>
+  <a class="btn btn-red" href="https://venmo.com/u/${venmo}?txn=pay${amt>0?"&amount="+amt:""}&note=${note}">Pay${amt>0?" $"+amt:""} with Venmo</a>
+  <div class="handle"><b>@${esc(venmo)}</b><button type="button" data-copy="@${esc(venmo)}">Copy</button></div></section>`);
+if(zelle)ways.push(`<section class="way"><h2>Zelle</h2><p>Open your bank's app, choose Zelle, and send${amt>0?" $"+amt:""} to:</p>
+  <div class="handle"><b>${esc(zelle)}</b><button type="button" data-copy="${esc(zelle)}">Copy</button></div></section>`);
+if(cash)ways.push(`<section class="way"><h2>Cash</h2><p>Bring${amt>0?" $"+amt:" it"} to the rink and hand it to Coach Blake before the lesson.</p></section>`);
+document.getElementById("ways").innerHTML=ways.join("")||`<div class="empty">Text Coach Blake back and he'll send you how to pay.</div>`;
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("show"),1800)}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-copy]");if(!b)return;
+  navigator.clipboard?.writeText(b.dataset.copy).then(()=>toast("Copied"),()=>toast("Press and hold to copy"))});
+</script>
+</body>
+</html>

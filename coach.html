@@ -136,6 +136,22 @@ p{margin:0}
 .req details{margin-top:8px;font-size:14px}
 .req-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .req-acts .btn{flex:1 1 0;justify-content:center;min-width:0}
+.req-acts .btn-del{flex:0 0 auto;color:var(--red);border-color:#E7B7BC}
+.assign optgroup{font-style:normal;font-weight:700}
+.sel-sm{height:38px;font-size:14px;padding:0 8px;max-width:100%}
+.owes{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--muted);margin-top:6px}
+.owes input{width:72px;height:34px;border:1px solid #C9D3DE;border-radius:8px;padding:0 8px;font:600 15px var(--body);color:var(--navy)}
+.btn-out{color:var(--red)}
+.fl{display:flex;flex-direction:column;gap:5px;margin-top:12px;flex:1 1 0;min-width:0}
+.fl[hidden]{display:none}
+.fl>span{font-size:13px;font-weight:600;color:var(--muted)}
+.fl-row{display:flex;gap:12px}
+.in{height:46px;border:1px solid #C9D3DE;border-radius:10px;padding:0 12px;font:500 16px var(--body);color:var(--navy);background:#fff;width:100%}
+.in:focus{outline:3px solid var(--blue);outline-offset:1px}
+.add-form .sel{width:100%}
+.pf-h{font:800 24px/1.1 var(--display);color:var(--navy);margin-top:14px}
+.check-in{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:15px}
+#payForm{margin-top:18px}
 .req-hint{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.4}
 .req.focus,.slot.focus,article.focus{outline:3px solid var(--blue);outline-offset:3px;transition:outline-color .3s}
 .req summary{cursor:pointer;color:var(--blue);font-weight:600}
@@ -321,6 +337,7 @@ dialog::backdrop{background:rgba(13,27,61,.55)}
       <div class="row">
         <button class="btn btn-red" id="autoBtn" type="button">Auto-group by level</button>
         <button class="btn btn-line" id="resetBtn" type="button">Clear drafts</button>
+        <button class="btn btn-line" id="addPlayerBtn" type="button">Add player</button>
       </div>
     </div>
     <div class="filters">
@@ -417,7 +434,7 @@ dialog::backdrop{background:rgba(13,27,61,.55)}
   <!-- ===== Prices ===== -->
   <section class="view" id="view-prices" aria-labelledby="prTitle" hidden>
     <div class="view-h">
-      <div><h2 id="prTitle">Prices</h2><p class="help">What players see on the website. 60-minute lessons, ice included. Changes show on the site right away.</p></div>
+      <div><h2 id="prTitle">Prices and payment</h2><p class="help">Prices are what players see on the website (60-minute lessons, ice included). Changes show on the site right away.</p></div>
     </div>
     <form class="card price-form" id="priceForm" novalidate>
       <div id="priceFields"></div>
@@ -425,6 +442,14 @@ dialog::backdrop{background:rgba(13,27,61,.55)}
         <button class="btn btn-red" type="submit" id="priceSave">Save prices</button>
         <span class="pf-status" id="priceStatus" role="status"></span>
       </div>
+    </form>
+    <form class="card price-form" id="payForm" novalidate>
+      <h3 class="pf-h">How players pay you</h3>
+      <p class="help">Confirmation and reminder texts include a "Pay here" link to a page with the amount, a Venmo button with it filled in, and your Zelle info.</p>
+      <label class="fl"><span>Venmo username</span><input class="in" name="venmo" placeholder="@ChrisBlake" autocomplete="off" autocapitalize="off"></label>
+      <label class="fl"><span>Zelle (phone or email)</span><input class="in" name="zelle" placeholder="(940) 555-0100" autocomplete="off"></label>
+      <label class="check-in"><input type="checkbox" name="cash"> Cash at the rink is OK</label>
+      <div class="pf-foot"><button class="btn btn-red" type="submit">Save payment info</button></div>
     </form>
   </section>
 </main>
@@ -446,11 +471,28 @@ const lvl=id=>LEVELS.find(l=>l.id===id)||{short:"?",order:0,track:""};
 const toMin=hm=>{const [h,m]=hm.split(":").map(Number);return h*60+m};
 const fromMin=m=>`${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`;
 const slotOf=id=>sessions.find(s=>s.id===id);
-const fmtOf=r=>r.lesson?.format||"group";
+const fmtOf=r=>board.fmt?.[r.id]||r.lesson?.format||"group";
 const typeOf=f=>SWB.lessonType(f)||SWB.lessonType("group");
 const capOf=f=>typeOf(f).max;
-const payMethod=r=>r.payment?.method||CONFIG.paymentMethods;
-const owes=r=>{const t=typeOf(fmtOf(r));return t.id==="private"?t.price:t.price*(1+(r.friends?.length||0))};
+const PAY=()=>board.pay||{};
+const payLine=()=>{const p=PAY();return [p.venmo&&`Venmo @${p.venmo.replace(/^@/,"")}`,p.zelle&&`Zelle ${p.zelle}`,p.cash&&"cash at the rink"].filter(Boolean).join(" or ")||"Zelle or Venmo"};
+const payMethod=r=>payLine();
+const hasPay=()=>{const p=PAY();return !!(p.venmo||p.zelle||p.cash)};
+function payLink(r,s){
+  const p=PAY(),q=new URLSearchParams();q.set("a",owes(r));
+  q.set("f",`${r.player.first}, ${fmtDay(s.date,{weekday:"short",month:"short",day:"numeric"})} ${fmtTime(s.start)}`);
+  if(p.venmo)q.set("v",p.venmo.replace(/^@/,""));if(p.zelle)q.set("z",p.zelle);if(p.cash)q.set("c","1");
+  return `https://skatewithblake.com/pay.html?${q}`;
+}
+const defaultOwes=r=>{const t=typeOf(fmtOf(r));return t.id==="private"?t.price:t.price*(1+(r.friends?.length||0))};
+const owes=r=>{const v=board.amt?.[r.id];return Number.isFinite(v)?v:defaultOwes(r)};
+const fmtForCount=n=>n<=1?"private":n===2?"semi":"group";
+function regroupFormat(sid){
+  const i=lessonInfo(sid);if(!i)return;
+  if(i.ms.length===1&&!board.fmt?.[i.ms[0].id])return; // one request, as they asked
+  const f=fmtForCount(i.count);board.fmt ||= {};
+  i.ms.forEach(m=>{if(m.lesson?.format===f)delete board.fmt[m.id];else board.fmt[m.id]=f});
+}
 
 /* ---------- Sample data (preview only) ---------- */
 function sampleRequests(){
@@ -561,16 +603,48 @@ function autoGroup(){
 }
 function assign(reqId,slotId){
   const r=byId(reqId),cur=lessonOf(reqId),i=lessonInfo(slotId);
-  if(i){if(i.l.status==="confirmed"){toast("That lesson is confirmed. Unconfirm it first.");return}
-    if(i.priv||fmtOf(r)==="private"){toast("Private lessons can't share a time");return}
-    if(i.format!==fmtOf(r)){toast(`That time is a ${i.type.name} lesson`);return}
-    if(i.count+size(r)>i.cap){toast(`${i.type.name} lessons max out at ${i.cap} players`);return}}
-  if(cur){const l=board.lessons[cur[0]];l.members=l.members.filter(x=>x!==reqId);if(!l.members.length)delete board.lessons[cur[0]]}
+  if(cur&&cur[0]===slotId){toast(`${r.player.first} is already in that time`);return}
+  if(i){
+    if(i.l.status==="confirmed"){toast("That lesson is confirmed. Unconfirm it first, or use Change time.");return}
+    if(i.count+size(r)>4){toast("Lessons max out at 4 players");return}
+  }
+  const before=fmtOf(r);
+  if(cur){takeOut(reqId,{keep:true})}
   (board.lessons[slotId] ||= {members:[],status:"draft"}).members.push(reqId);
-  save();render();toast(`${r.player.first} added to ${fmtDay(slotId.slice(0,10))}, ${fmtTime(slotId.slice(11))}`);
+  regroupFormat(slotId);
+  const ni=lessonInfo(slotId);
+  save();render();
+  const mixed=ni.tracks.length>1?" Heads up: adults and youth are mixed.":"";
+  toast(ni.ms.length>1&&fmtOf(r)!==before?`${r.player.first} added. Now a ${ni.type.name} lesson, $${ni.type.price}/player.${mixed}`:`${r.player.first} added to ${fmtDay(slotId.slice(0,10))}, ${fmtTime(slotId.slice(11))}.${mixed}`);
 }
-function unassign(reqId){const cur=lessonOf(reqId);if(!cur)return;const l=board.lessons[cur[0]];
-  l.members=l.members.filter(x=>x!==reqId);if(!l.members.length){if(l.gcalId)gDelete(l.gcalId);delete board.lessons[cur[0]]}save();render()}
+function takeOut(reqId,{keep}={}){
+  const cur=lessonOf(reqId);if(!cur)return;const [sid,l]=cur;
+  l.members=l.members.filter(x=>x!==reqId);
+  if(l.paid)delete l.paid[reqId];if(l.texted)delete l.texted[reqId];
+  if(board.fmt)delete board.fmt[reqId];
+  if(!l.members.length){if(l.gcalId)gDelete(l.gcalId);delete board.lessons[sid]}else regroupFormat(sid);
+}
+function unassign(reqId){takeOut(reqId);save();render()}
+function openMove(sid){
+  const s=slotOf(sid),i=lessonInfo(sid);if(!i)return;
+  const free=sessions.filter(x=>x.available&&x.id!==sid&&!board.lessons[x.id]);
+  $("#dlgTitle").textContent="Change time";
+  $("#dlgBody").innerHTML=`<p style="color:var(--muted);margin-bottom:14px">${esc(lessonTitle(i))}, now ${esc(slotLabel(s))}.</p>
+    ${free.length?`<label class="fl"><span>New time</span><select class="sel" id="moveTo">${free.map(x=>`<option value="${x.id}">${fmtDay(x.date)}, ${fmtTime(x.start)} to ${fmtTime(x.end)}</option>`).join("")}</select></label>
+    <div class="msg-a" style="margin-top:16px"><button class="btn btn-red btn-sm" data-domove="${sid}" type="button">Move lesson</button></div>
+    ${i.l.status==="confirmed"?`<p class="req-hint">After moving, text everyone the new time. Change the Pro Time with Northlake too.</p>`:""}`
+    :`<p>No other open Pro Time right now.</p>`}`;
+  $("#dlg").showModal();
+}
+async function moveLesson(from,to){
+  const l=board.lessons[from];if(!l||board.lessons[to])return;
+  if(l.gcalId){await gDelete(l.gcalId);delete l.gcalId}
+  delete board.lessons[from];board.lessons[to]=l;
+  const conf=l.status==="confirmed";if(conf){l.texted={};l.moved=true}
+  save();render();$("#dlg").close();
+  if(conf){openMessages(to);toast("Moved. Text everyone the new time.")}else toast("Moved");
+  if(conf&&gcal.connected&&gcal.auto){await gUpsert(to);render()}
+}
 async function confirmLesson(sid){
   const i=lessonInfo(sid);if(i.tracks.length>1){toast("Split adults and youth before confirming");return}
   const l=board.lessons[sid];l.status="confirmed";l.paid ||= {};save();render();openMessages(sid);
@@ -607,7 +681,7 @@ function openRequest(id){
   setTimeout(()=>el.classList.remove("focus"),6000);
 }
 function slotOption(r,s,sel){const i=lessonInfo(s.id);let note="open";
-  if(!s.available)note="taken";else if(i){const blocked=i.priv||fmtOf(r)==="private"||i.format!==fmtOf(r)||i.count+size(r)>i.cap||i.tracks[0]!==r.track||i.l.status==="confirmed";note=i.priv?"private lesson":`${i.type.name}, ${i.count} ${lvl(i.players[0].level).short}`;if(blocked)note+=", full"}
+  if(!s.available)note="full at the rink";else if(i){note=`${i.type.name}, ${i.count} player${i.count===1?"":"s"}`;if(i.count+size(r)>4||i.l.status==="confirmed")note+=", full"}
   if(clashFor(s.id))note+=", calendar clash";
   return `<option value="${s.id}"${sel?" selected":""}>${fmtDay(s.date)}, ${fmtTime(s.start)} (${note})</option>`}
 function renderWaiting(){
@@ -618,23 +692,25 @@ function renderWaiting(){
   $("#waiting").innerHTML=list.sort((a,b)=>ord(a)-ord(b)).map(r=>{
     const slots=(r.availability?.slots||[]).map(s=>slotOf(s.id)||{...s,available:false});
     const lonely=r.lesson.groupType==="match"&&!REQ.some(o=>o.id!==r.id&&o.track===r.track&&Math.abs(lvl(o.player.level).order-lvl(r.player.level).order)<=1&&o.availability?.slots?.some(s=>canMake(r,s.id)));
-    const choices=slots.length?slots:(r.availability?.flexible?open:[]);
+    const picked=new Set(slots.map(x=>x.id));
+    const others=sessions.filter(x=>x.available&&!picked.has(x.id)&&board.lessons[x.id]?.status!=="confirmed");
     const oneTap=fmtOf(r)==="private"||r.lesson.groupType==="friends";
     return `<article class="req ${lonely?"flag":""}" data-req="${esc(r.id)}">
       <div class="req-top"><div><div class="req-name">${playerName(r)}</div><div class="req-meta">${reqDesc(r)}</div></div>${r.submittedAt&&Date.now()-new Date(r.submittedAt)<48*3600e3?'<span class="chip ok">New</span>':""}</div>
       <div class="chips"><span class="chip ${r.track}">${TRACKS[r.track].name}</span><span class="chip level">${esc(levelText(r))}</span><span class="chip">Can make ${slots.length||"no"} time${slots.length===1?"":"s"}</span></div>
       ${lonely?`<p class="why">No players at this level share a time yet.</p>`:""}
       ${r.availability?.flexible?`<p class="why">Flexible: ${esc(r.availability.note)}</p>`:""}
-      <div class="req-acts"><a class="btn btn-line btn-sm" href="${smsHref(r,quickMsg(r))}">Text ${esc(firstName(r))}</a><a class="btn btn-line btn-sm" href="${telHref(r)}">Call</a></div>
+      <div class="req-acts"><a class="btn btn-line btn-sm" href="${smsHref(r,quickMsg(r))}">Text ${esc(firstName(r))}</a><a class="btn btn-line btn-sm" href="${telHref(r)}">Call</a><button class="btn btn-line btn-sm btn-del" data-del="${esc(r.id)}" type="button">Remove</button></div>
       <details><summary>Details</summary><dl>
         <dt>Times</dt><dd>${slots.map(s=>esc(slotLabel(s))).join("<br>")||"None picked"}</dd>
         <dt>Focus</dt><dd>${(r.focus?.skills||[]).map(id=>SKILLS.find(s=>s.id===id)?.name).filter(Boolean).join(", ")||"Not set"}</dd>
         <dt>Contact</dt><dd>${esc(r.contact.name)}<br>${esc(r.contact.phone)}<br>${esc(r.contact.email)}<br>Prefers ${esc(r.contact.preferred.toLowerCase())}, pays by ${esc(payMethod(r))}</dd>
         ${r.notes?`<dt>Notes</dt><dd>${esc(r.notes)}</dd>`:""}
         <dt>Booked</dt><dd>${r.submittedAt?new Date(r.submittedAt).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):""} <span style="color:var(--muted)">(${esc(r.id)})</span></dd>
-      </dl><button class="btn-quiet" data-del="${esc(r.id)}" type="button" style="margin-top:8px;padding:0;color:var(--red)">Remove request</button></details>
-      ${choices.length?`<div class="assign"><label class="sr-only" for="as-${r.id}">Put ${esc(r.player.first)} in a time</label><select class="sel" id="as-${r.id}"><option value="">${slots.length?"Pick a time…":"Pick any open time…"}</option>${choices.map(s=>slotOption(r,s,slots.length===1&&s.available)).join("")}</select>${oneTap?`<button class="btn btn-red btn-sm" data-confirmnow="${r.id}" type="button">Confirm</button>`:`<button class="btn btn-line btn-sm" data-assign="${r.id}" type="button">Add</button>`}</div>
-      ${oneTap?`<p class="req-hint">Pick the time, tap Confirm, then send the text. Book the Pro Time with Northlake too.</p>`:`<p class="req-hint">Add players at the same level to one time, then confirm it under Ice times.</p>`}`:`<p class="req-hint">No Pro Time picked. Text ${esc(firstName(r))} to find a time.</p>`}
+        <dt>Lesson type</dt><dd><select class="sel sel-sm" data-fmt="${esc(r.id)}">${SWB.LESSON_TYPES.map(t=>`<option value="${t.id}"${fmtOf(r)===t.id?" selected":""}>${t.name}, $${t.price}${t.id==="private"?"":"/player"}</option>`).join("")}</select></dd>
+      </dl></details>
+      ${slots.length+others.length?`<div class="assign"><label class="sr-only" for="as-${r.id}">Put ${esc(r.player.first)} in a time</label><select class="sel" id="as-${r.id}"><option value="">Pick a time…</option>${slots.length?`<optgroup label="Times ${esc(r.player.first)} picked">${slots.map(x=>slotOption(r,x,slots.length===1&&x.available)).join("")}</optgroup>`:""}${others.length?`<optgroup label="Other open times">${others.map(x=>slotOption(r,x,false)).join("")}</optgroup>`:""}</select><button class="btn btn-line btn-sm" data-assign="${r.id}" type="button">Add</button>${oneTap?`<button class="btn btn-red btn-sm" data-confirmnow="${r.id}" type="button">Confirm</button>`:""}</div>
+      <p class="req-hint">${oneTap?"Pick the time and tap Confirm, then send the text. Or tap Add to put him in a group first.":"Tap Add to put him in a time with other players, then confirm it under Ice times."}${slots.length?"":` No times picked, so any open time works.`}</p>`:`<p class="req-hint">No open Pro Time right now. Text ${esc(firstName(r))} to find a time.</p>`}
     </article>`}).join("");
 }
 function renderSlots(){
@@ -656,10 +732,10 @@ function renderSlots(){
     const fit=i.tracks.length>1?'<span class="chip bad">Adults and youth mixed</span>':i.priv?"":i.spread===0?'<span class="chip ok">Same level</span>':i.spread===1?'<span class="chip warn">Levels one apart</span>':'<span class="chip warn">Mixed levels</span>';
     html+=`<div class="slot ${conf?"confirmed":""}">${t}<div>
       <div class="lesson-h"><b>${i.type.name}</b><div class="chips"><span class="chip ${h.track}">${TRACKS[h.track].name}</span>${fit}${i.format==="group"&&i.count<3?'<span class="chip warn">Needs 3+ players</span>':""}${conf?'<span class="chip ok">Confirmed</span>':""}</div></div>
-      <ul class="members">${i.ms.map(r=>`<li><span>${playerName(r)} <small>${esc(levelText(r))}</small></span>${conf?"":`<button class="x" type="button" data-remove="${r.id}" aria-label="Move ${esc(r.player.first)} back to waiting">×</button>`}</li>`).join("")}</ul>
+      <ul class="members">${i.ms.map(r=>`<li><span>${playerName(r)} <small>${esc(levelText(r))}</small></span><button class="x" type="button" data-remove="${r.id}" aria-label="Take ${esc(r.player.first)} out of this lesson">×</button></li>`).join("")}</ul>
       ${clashLine}
       <div class="lesson-f"><span class="cap">${i.priv?`1 player, ${i.type.priceLabel}`:`${i.count} of ${i.cap} players, $${i.type.price}/player`}</span>
-        <span class="row">${conf?`<button class="btn-quiet" data-unconfirm="${s.id}" type="button">Unconfirm</button><button class="btn btn-line btn-sm" data-msgs="${s.id}" type="button">Messages</button>`:`<button class="btn btn-red btn-sm" data-confirm="${s.id}" type="button">Confirm lesson</button>`}</span></div>
+        <span class="row"><button class="btn-quiet" data-move="${s.id}" type="button">Change time</button>${conf?`<button class="btn-quiet" data-unconfirm="${s.id}" type="button">Unconfirm</button><button class="btn btn-line btn-sm" data-msgs="${s.id}" type="button">Messages</button>`:`<button class="btn btn-red btn-sm" data-confirm="${s.id}" type="button">Confirm lesson</button>`}</span></div>
     </div></div>`;
   }
   $("#slots").innerHTML=html;
@@ -730,13 +806,17 @@ function renderLessons(){
         <h4>${esc(lessonTitle(i))}</h4>
         <div class="chips"><span class="chip ${i.ms[0].track}">${TRACKS[i.ms[0].track].name}</span>${l.gcalId?'<span class="chip ok">On Google Calendar</span>':""}${clash?`<span class="chip bad">Clash: ${esc(clash.title)}</span>`:""}</div>
         <ul class="people">${i.ms.map(r=>{const tl=textedLabel(l,r.id);return `<li>
-          <div class="who"><b>${playerName(r)}</b><small>${esc(r.contact.name)}, <a href="tel:${esc(r.contact.phone.replace(/[^\d+]/g,""))}">${esc(r.contact.phone)}</a>. Owes $${owes(r)} by ${esc(payMethod(r))}.</small>${tl?`<small class="texted">${tl}</small>`:""}</div>
+          <div class="who"><b>${playerName(r)}</b><small>${esc(r.contact.name)}, <a href="tel:${esc(r.contact.phone.replace(/[^\d+]/g,""))}">${esc(r.contact.phone)}</a></small>
+          <label class="owes">Charge $<input type="number" inputmode="numeric" min="0" max="2000" data-amt="${r.id}" value="${owes(r)}" aria-label="Amount ${esc(r.player.first)} owes"></label>${tl?`<small class="texted">${tl}</small>`:""}</div>
           <div class="p-acts"><a class="btn ${tl?"btn-line":"btn-red"} btn-sm sms-btn" data-texted="${sid}|${r.id}" href="${smsHref(r,messageFor(r,s,i))}">${tl?"Text again":"Text confirmation"}</a>
-          <label class="paid"><input type="checkbox" data-paid="${sid}|${r.id}" ${l.paid?.[r.id]?"checked":""}> Paid</label></div></li>`}).join("")}</ul>
+          <label class="paid"><input type="checkbox" data-paid="${sid}|${r.id}" ${l.paid?.[r.id]?"checked":""}> Paid</label>
+          ${l.paid?.[r.id]?"":`<a class="btn btn-line btn-sm" href="${smsHref(r,reminderFor(r,s))}">Payment reminder</a>`}
+          <button class="btn-quiet btn-out" data-remove="${r.id}" type="button">Remove</button></div></li>`}).join("")}</ul>
       </div>
       <div class="acts">
         <button class="btn btn-line btn-sm" data-msgs="${sid}" type="button">Messages</button>
         <a class="btn btn-line btn-sm" href="${gTemplateUrl(sid)}" target="_blank" rel="noopener">Add to Google Calendar</a>
+        <button class="btn-quiet" data-move="${sid}" type="button">Change time</button>
         <button class="btn-quiet" data-unconfirm="${sid}" type="button">Unconfirm</button>
       </div>
     </article>`}).join("");
@@ -764,21 +844,22 @@ function renderOverview(){
 function messageFor(r,s,i){
   const youth=r.track==="youth",first=r.contact.name.split(" ")[0],others=i.count-size(r);
   const who=youth?`${r.player.first}'s`:"Your";
-  const handles=[CONFIG.zelle&&`Zelle ${CONFIG.zelle}`,CONFIG.venmo&&`Venmo ${CONFIG.venmo}`].filter(Boolean).join(" or ")||"Zelle or Venmo";
+  const handles=payLine();
   const n=size(r),amt=owes(r);
   const cost=i.priv?i.type.priceLabel:`$${amt}${n>1?` ($${i.type.price} x ${n} players)`:""}`;
   const players=[`${r.player.first} ${r.player.last}`,...(r.friends||[]).map(f=>f.name)].join(", ");
   const skills=(r.focus?.skills||[]).map(id=>SKILLS.find(x=>x.id===id)?.name).filter(Boolean).join(", ");
   const group=i.priv?"":others>0?`, skating with ${others} other ${lvl(i.players[0].level).short} player${others===1?"":"s"}`:"";
   return [
-    `Hi ${first}! ${who} hockey lesson with Coach Blake is confirmed.`,
+    i.l.moved?`Hi ${first}! Update: ${who.toLowerCase()} hockey lesson with Coach Blake has a new time.`:`Hi ${first}! ${who} hockey lesson with Coach Blake is confirmed.`,
     ``,
     `When: ${fmtDay(s.date,{weekday:"long",month:"short",day:"numeric"})}, ${fmtTime(s.start)} to ${fmtTime(s.end)}`,
     `Where: StarCenter Northlake, 13850 Chadwick Pkwy, Northlake, TX`,
     `Lesson: ${i.type.name}, 60 minutes, ice included${group}`,
     `Player${n>1?"s":""}: ${players}`,
     ...(skills?[`Focus: ${skills}`]:[]),
-    `Cost: ${cost}, by ${handles} before the lesson`,
+    `Cost: ${Number.isFinite(board.amt?.[r.id])?`$${amt}`:cost}, by ${handles} before the lesson`,
+    ...(hasPay()?[`Pay here: ${payLink(r,s)}`]:[]),
     ``,
     `Bring full gear with a full cage or shield. ${youth?"A parent signs":"Sign"} the rink waiver at the front desk before the first lesson.`,
     ``,
@@ -790,6 +871,10 @@ function smsHref(r,msg){
   let d=(r.contact.phone||"").replace(/\D/g,"");
   if(d.length===10)d="1"+d;
   return `sms:+${d}?&body=${encodeURIComponent(msg)}`;
+}
+function reminderFor(r,s){
+  const link=hasPay()?`\nPay here: ${payLink(r,s)}`:"";
+  return `Hi ${firstName(r)}! Friendly reminder from Coach Blake: $${owes(r)} for the lesson on ${fmtDay(s.date,{weekday:"short",month:"short",day:"numeric"})} at ${fmtTime(s.start)}. You can pay by ${payLine()}.${link}\nThanks!`;
 }
 function textedLabel(l,id){const t=l.texted?.[id];return t?`Texted ${new Date(t).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}`:""}
 function openMessages(sid){
@@ -899,6 +984,9 @@ document.addEventListener("click",e=>{
   if(b=q("[data-remove]")){unassign(b.dataset.remove);return}
   if(b=q("[data-confirm]")){confirmLesson(b.dataset.confirm);return}
   if(b=q("[data-confirmnow]")){confirmNow(b.dataset.confirmnow);return}
+  if(b=q("[data-move]")){openMove(b.dataset.move);return}
+  if(b=q("[data-domove]")){moveLesson(b.dataset.domove,$("#moveTo").value);return}
+  if(b=q("#addPlayerBtn")){openAddPlayer();return}
   if(b=q("[data-unconfirm]")){if($("#dlg").open)$("#dlg").close();unconfirm(b.dataset.unconfirm);return}
   if(b=q("[data-msgs]")){openMessages(b.dataset.msgs);return}
   if(b=q("[data-ev]")){openSlotDetail(b.dataset.ev);return}
@@ -916,6 +1004,15 @@ document.addEventListener("click",e=>{
   (l.texted ||= {})[id]=new Date().toISOString();save();
   setTimeout(()=>{renderLessons();renderOverview()},800);
 },true);
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.dataset.fmt){const r=byId(t.dataset.fmt);const cur=lessonOf(r.id);board.fmt ||= {};
+    if(r.lesson?.format===t.value)delete board.fmt[r.id];else board.fmt[r.id]=t.value;
+    save();setTimeout(render,0);toast(`${r.player.first} is now ${typeOf(t.value).name}`);return}
+  if(t.dataset.amt){const id=t.dataset.amt,v=Math.round(Number(t.value));board.amt ||= {};
+    const r=byId(id);if(!(v>=0)||t.value===""||(r&&v===defaultOwes(r)))delete board.amt[id];else board.amt[id]=v;
+    save();setTimeout(()=>{renderLessons();renderOverview()},0);toast("Amount saved");return}
+});
 document.addEventListener("change",e=>{
   const p=e.target.dataset.paid;if(!p)return;const [sid,id]=p.split("|");const l=board.lessons[sid];
   (l.paid ||= {})[id]=e.target.checked;save();renderOverview();toast(e.target.checked?"Marked paid":"Marked not paid");if(lfilter==="unpaid")setTimeout(renderLessons,500);
@@ -967,10 +1064,47 @@ async function loadLive({quiet}={}){
     setSync("Couldn't load bookings. Check your connection, then tap Refresh.",true);return false;
   }
 }
+function openAddPlayer(){
+  const opt=(v,l)=>`<option value="${v}">${l}</option>`;
+  $("#dlgTitle").textContent="Add a player";
+  $("#dlgBody").innerHTML=`<form id="addForm" class="add-form" novalidate>
+    <div class="fl-row"><label class="fl"><span>Adult or youth</span><select class="sel" name="track">${opt("adult","Adult")}${opt("youth","Youth")}</select></label>
+    <label class="fl"><span>Lesson</span><select class="sel" name="format">${SWB.LESSON_TYPES.map(t=>opt(t.id,`${t.name}, $${t.price}`)).join("")}</select></label></div>
+    <div class="fl-row"><label class="fl"><span>First name</span><input class="in" name="first" autocomplete="off" required></label>
+    <label class="fl"><span>Last name</span><input class="in" name="last" autocomplete="off"></label></div>
+    <div class="fl-row"><label class="fl"><span>Level</span><select class="sel" name="level"></select></label>
+    <label class="fl yo"><span>Age</span><input class="in" name="age" type="number" inputmode="numeric" min="3" max="99"></label></div>
+    <div class="fl-row"><label class="fl"><span>Position</span><select class="sel" name="position">${opt("Forward","Forward")}${opt("Defense","Defense")}${opt("Not sure","Not sure")}</select></label>
+    <label class="fl"><span>Shoots</span><select class="sel" name="shoots">${opt("Left","Left")}${opt("Right","Right")}${opt("Not sure","Not sure")}</select></label></div>
+    <label class="fl yo"><span>Parent name</span><input class="in" name="parent" autocomplete="off"></label>
+    <div class="fl-row"><label class="fl"><span>Phone</span><input class="in" name="phone" type="tel" inputmode="tel" required></label>
+    <label class="fl"><span>Email (optional)</span><input class="in" name="email" type="email"></label></div>
+    <label class="fl"><span>Notes (optional)</span><input class="in" name="notes" autocomplete="off"></label>
+    <p class="pf-err" id="addErr" hidden></p>
+    <div class="msg-a" style="margin-top:14px"><button class="btn btn-red btn-sm" type="submit" id="addSave">Add player</button></div></form>`;
+  const f=$("#addForm");
+  const sync=()=>{const tr=f.track.value;f.level.innerHTML=LEVELS.filter(l=>l.track===tr).map(l=>opt(l.id,l.name)).join("");$$(".yo",f).forEach(x=>x.hidden=tr!=="youth")};
+  f.track.addEventListener("change",sync);sync();
+  f.addEventListener("submit",async e=>{
+    e.preventDefault();const v=k=>(f[k].value||"").trim();
+    if(!v("first")||v("phone").replace(/\D/g,"").length<10){$("#addErr").hidden=false;$("#addErr").textContent="Add a first name and a 10-digit phone number.";return}
+    const youth=v("track")==="youth",t=typeOf(v("format"));
+    const payload={track:v("track"),source:"coach",
+      lesson:{format:t.id,name:t.name,groupType:t.id==="private"?null:"match",players:1,pricePerPlayer:t.price,priceTotal:t.price,minutes:60},
+      player:{first:v("first"),last:v("last"),age:youth&&v("age")?Number(v("age")):null,level:v("level"),position:v("position"),shoots:v("shoots")},
+      friends:[],focus:{skills:[]},availability:{slots:[],note:""},
+      contact:{name:youth?v("parent"):`${v("first")} ${v("last")}`.trim(),phone:v("phone"),email:v("email"),preferred:"Text"},
+      notes:v("notes")};
+    const btn=$("#addSave");btn.disabled=true;btn.textContent="Adding…";
+    try{const id=await SWB.api("coach_add_request",{k:COACH_KEY,payload});$("#dlg").close();await loadLive();openRequest(id);toast(`${payload.player.first} added. Pick a time for him.`)}
+    catch(err){$("#addErr").hidden=false;$("#addErr").textContent="Couldn't add the player. Check your connection and try again.";btn.disabled=false;btn.textContent="Add player"}
+  });
+  $("#dlg").showModal();setTimeout(()=>f.first.focus(),50);
+}
 async function removeRequest(id){
   const r=byId(id);if(!r)return;
   if(!confirm(`Remove ${r.player.first} ${r.player.last}'s request? This can't be undone.`))return;
-  const cur=lessonOf(id);if(cur){const l=board.lessons[cur[0]];l.members=l.members.filter(x=>x!==id);if(!l.members.length)delete board.lessons[cur[0]];save()}
+  if(lessonOf(id)){takeOut(id);save()}
   try{await SWB.api("coach_delete_request",{k:COACH_KEY,request_id:id});LIVE=LIVE.filter(x=>x.id!==id);render();toast("Request removed")}
   catch(e){toast("Couldn't remove it. Try again.")}
 }
@@ -1007,10 +1141,13 @@ $("#priceForm").addEventListener("submit",async e=>{
   finally{btn.disabled=false;btn.textContent="Save prices"}
 });
 renderPriceForm();
+function fillPayForm(){const f=$("#payForm"),p=PAY();f.venmo.value=p.venmo||"";f.zelle.value=p.zelle||"";f.cash.checked=!!p.cash}
+$("#payForm").addEventListener("submit",e=>{e.preventDefault();const f=e.target;
+  board.pay={venmo:f.venmo.value.trim().replace(/^@/,""),zelle:f.zelle.value.trim(),cash:f.cash.checked};save();render();toast("Payment info saved")});
 
 route();
 const sessionsReady=SWB.loadSessions().then(()=>{open=sessions.filter(s=>s.available)});
-Promise.all([loadLive(),sessionsReady]).then(([ok])=>{if(!ok)return;render();route();if(OPEN_REQ){const id=OPEN_REQ;OPEN_REQ="";openRequest(id)}});
+Promise.all([loadLive(),sessionsReady]).then(([ok])=>{if(!ok)return;render();route();fillPayForm();if(OPEN_REQ){const id=OPEN_REQ;OPEN_REQ="";openRequest(id)}});
 SWB.loadPrices().then(changed=>{if(changed){renderPriceForm();render()}});
 
 </script>
