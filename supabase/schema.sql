@@ -294,3 +294,90 @@ begin
   return pid;
 end;
 $$;
+-- ---------- Email outbox with automatic retries ----------
+-- FormSubmit sometimes answers "Server Error"; every minute the database checks
+-- each email and resends it (up to 5 tries) until FormSubmit says it was sent.
+create table if not exists public.email_outbox (
+  id bigserial primary key,
+  pid text,
+  url text not null,
+  body jsonb not null,
+  attempts int not null default 0,
+  request_id bigint,
+  status text not null default 'pending',
+  last_error text,
+  created_at timestamptz not null default now(),
+  sent_at timestamptz
+);
+alter table public.email_outbox enable row level security;
+revoke all on public.email_outbox from anon, authenticated;
+
+create or replace function public.email_outbox_try(oid bigint) returns void
+language plpgsql security definer set search_path = public, extensions as $$
+declare o record; rid bigint;
+begin
+  select * into o from public.email_outbox where id = oid;
+  if not found or o.status <> 'pending' then return; end if;
+  select net.http_post(url := o.url, body := o.body,
+    headers := jsonb_build_object('Content-Type','application/json','Accept','application/json',
+                                  'Origin','https://skatewithblake.com','Referer','https://skatewithblake.com/'),
+    timeout_milliseconds := 150000) into rid;
+  update public.email_outbox set request_id = rid, attempts = attempts + 1 where id = oid;
+end $$;
+
+create or replace function public.email_outbox_process() returns text
+language plpgsql security definer set search_path = public, extensions as $$
+declare o record; r record; done int := 0; retried int := 0;
+begin
+  for o in select * from public.email_outbox where status = 'pending' order by id loop
+    if o.request_id is null then perform public.email_outbox_try(o.id); retried := retried + 1; continue; end if;
+    select status_code, content, error_msg, timed_out into r from net._http_response where id = o.request_id;
+    if not found then continue; end if;  -- still waiting for FormSubmit
+    if r.status_code = 200 and r.content like '%"success":"true"%' then
+      update public.email_outbox set status = 'sent', sent_at = now(), last_error = null where id = o.id; done := done + 1;
+    elsif o.attempts >= 5 then
+      update public.email_outbox set status = 'failed', last_error = coalesce(r.error_msg, 'HTTP ' || r.status_code || ' ' || left(r.content, 200)) where id = o.id;
+    else
+      update public.email_outbox set last_error = coalesce(r.error_msg, 'HTTP ' || r.status_code || ' ' || left(r.content, 200)) where id = o.id;
+      perform public.email_outbox_try(o.id); retried := retried + 1;
+    end if;
+  end loop;
+  return done || ' sent, ' || retried || ' tried';
+end $$;
+
+-- Booking email now goes through the outbox.
+create or replace function public.send_booking_email(pid text, mail jsonb) returns bigint
+language plpgsql security definer set search_path = public, extensions as $$
+declare sec record; body jsonb; n int := 0; e jsonb; lbl text; val text; oid bigint;
+begin
+  select * into sec from public.coach_secret where id = 1;
+  if not found then return null; end if;
+  -- FormSubmit lists fields in the order received; jsonb sorts keys by length,
+  -- so each label is padded one space longer than the last (spaces don't show).
+  body := jsonb_build_object(
+    '_subject', left(coalesce(nullif(mail->>'subject',''), 'New lesson request'), 150),
+    '_template', 'table', '_captcha', 'false');
+  if coalesce(mail->>'replyto','') ~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$' then
+    body := body || jsonb_build_object('_replyto', mail->>'replyto');
+  end if;
+  body := body || jsonb_build_object(rpad('Open this request', 60 + n),
+    'https://skatewithblake.com/coach.html#k=' || sec.coach_key || '&r=' || pid); n := n + 1;
+  body := body || jsonb_build_object(rpad('Request ID', 60 + n), pid); n := n + 1;
+  for e in select x from jsonb_array_elements(coalesce(mail->'rows','[]')) with ordinality t(x, i) order by i limit 20 loop
+    lbl := left(coalesce(e->>0, ''), 40); val := left(coalesce(e->>1, ''), 1000);
+    continue when lbl = '' or left(lbl, 1) = '_';
+    body := body || jsonb_build_object(rpad(lbl, 60 + n), val); n := n + 1;
+  end loop;
+  body := body || jsonb_build_object(rpad('Next steps', 60 + n),
+    '1) Tap the link at the top. 2) Pick the time and tap Confirm. 3) Send the text that opens. Book the Pro Time with Northlake too.');
+  insert into public.email_outbox (pid, url, body) values (pid, 'https://formsubmit.co/ajax/' || sec.notify_email, body) returning id into oid;
+  perform public.email_outbox_try(oid);
+  return oid;
+end $$;
+
+revoke all on function public.email_outbox_try(bigint) from public, anon, authenticated;
+revoke all on function public.email_outbox_process() from public, anon, authenticated;
+revoke all on function public.send_booking_email(text, jsonb) from public, anon, authenticated;
+
+select cron.unschedule(jobid) from cron.job where jobname = 'swb-email-outbox';
+select cron.schedule('swb-email-outbox', '* * * * *', $$select public.email_outbox_process()$$);
