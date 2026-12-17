@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your progress · Skate With Blake</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Notes, videos and goals from your hockey lessons with Coach Blake.">
+<meta property="og:title" content="Your progress · Skate With Blake">
+<meta property="og:description" content="Notes, videos and goals from your lessons with Coach Blake.">
+<meta property="og:image" content="https://skatewithblake.com/og-image.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0D1B3D;--ice:#EEF3F6;--blue:#2456C8;--red:#D2202F;--paint:#C5D1DA;--muted:#4F5D78;
+  --display:"Big Shoulders Display","Big Shoulders",Impact,sans-serif;--body:"Public Sans",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+body{font:400 16px/1.5 var(--body);color:var(--navy);background:var(--ice);min-height:100vh}
+header{background:var(--navy);padding:14px 20px}
+header a{display:inline-block;color:#fff;text-decoration:none;font:800 20px/1 var(--display);letter-spacing:.02em;border:2px solid #fff;padding:6px 10px}
+.hero{background:var(--navy);color:#fff;padding:8px 20px 30px}
+.hero div{max-width:640px;margin:0 auto}
+.hero p{color:#B9C5DD;font-size:15px}
+.hero h1{font:900 64px/.9 var(--display);margin:6px 0 12px;letter-spacing:-.01em}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;font-weight:600;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:3px 10px}
+main{max-width:640px;margin:0 auto;padding:24px 20px 56px}
+section{margin-top:28px}
+section:first-child{margin-top:0}
+h2{font:800 30px/1 var(--display);margin-bottom:12px}
+.goals{list-style:none;padding:0;display:flex;flex-direction:column;gap:8px}
+.goals li{background:#fff;border-left:4px solid var(--red);border-radius:8px;padding:10px 14px;font-weight:600}
+.skills{background:#fff;border-radius:14px;padding:6px 16px}
+.sk{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--ice)}
+.sk:last-child{border-bottom:0}
+.meter{display:flex;gap:5px}
+.meter i{width:22px;height:10px;border-radius:3px;background:var(--ice)}
+.meter i.on{background:var(--navy)}
+.tl{list-style:none;padding:0;display:flex;flex-direction:column;gap:14px}
+.tl li{background:#fff;border-radius:14px;padding:14px 16px}
+.tl time{display:block;font:800 20px/1 var(--display);margin-bottom:8px}
+.tl video{width:100%;max-height:520px;border-radius:10px;background:#000;display:block;margin-bottom:10px}
+.tl p{font-size:16px;line-height:1.55}
+.empty{background:#fff;border-radius:14px;padding:20px;color:var(--muted)}
+.foot{margin-top:36px;text-align:center;font-size:14px;color:var(--muted)}
+.foot a{color:var(--navy);font-weight:700}
+</style>
+</head>
+<body>
+<header><a href="./">SKATE WITH BLAKE</a></header>
+<div class="hero"><div><p id="kicker">Progress with Coach Blake</p><h1 id="name">Loading…</h1><div class="chips" id="chips"></div></div></div>
+<main id="main"></main>
+<script src="data.js"></script>
+<script>
+const {LEVELS,SKILLS,TRACKS,fmtDay,esc}=SWB;
+const m=location.hash.match(/t=([0-9a-f]{32,})/i);
+const main=document.getElementById("main");
+function fail(msg){document.getElementById("name").textContent="Progress";main.innerHTML=`<div class="empty">${msg}</div>`}
+(async()=>{
+  if(!m){fail("This link isn't complete. Open it again from Coach Blake's text.");return}
+  let d;try{d=await SWB.api("player_page",{t:m[1]})}catch(e){fail("Couldn't load your page. Check your connection and refresh.");return}
+  if(!d){fail("This progress link isn't valid anymore. Ask Coach Blake for a new one.");return}
+  const name=`${d.first||""} ${d.last||""}`.trim();
+  document.title=`${d.first}'s progress · Skate With Blake`;
+  document.getElementById("name").textContent=name;
+  const lvl=(LEVELS.find(l=>l.id===d.level)||{}).name;
+  document.getElementById("chips").innerHTML=[TRACKS[d.track]?.name,lvl,d.position].filter(Boolean).map(x=>`<span class="chip">${esc(x)}</span>`).join("");
+  const goals=d.goals||[],skills=d.skills||{},entries=d.entries||[];
+  const rated=SKILLS.filter(k=>skills[k.id]);
+  let html="";
+  if(goals.length)html+=`<section><h2>Goals</h2><ul class="goals">${goals.map(g=>`<li>${esc(g)}</li>`).join("")}</ul></section>`;
+  if(rated.length)html+=`<section><h2>Skills</h2><div class="skills">${rated.map(k=>`<div class="sk"><span>${esc(k.name)}</span><span class="meter" aria-label="${skills[k.id]} of 5">${[1,2,3,4,5].map(n=>`<i class="${skills[k.id]>=n?"on":""}"></i>`).join("")}</span></div>`).join("")}</div></section>`;
+  html+=`<section><h2>Lesson updates</h2>${entries.length?`<ol class="tl">${entries.map(e=>`<li><time datetime="${e.date}">${fmtDay(e.date,{weekday:"long",month:"short",day:"numeric"})}</time>
+    ${e.kind==="video"&&e.videoPath?`<video controls playsinline preload="metadata" src="${SWB.videoUrl(e.videoPath)}#t=0.1"></video>`:""}
+    ${e.body?`<p>${esc(e.body).replace(/\n/g,"<br>")}</p>`:""}</li>`).join("")}</ol>`:`<div class="empty">Coach Blake will post notes and videos here after your lessons.</div>`}</section>`;
+  html+=`<p class="foot">Ready for the next one? <a href="./#book">Book a lesson</a></p>`;
+  main.innerHTML=html;
+})();
+</script>
+</body>
+</html>

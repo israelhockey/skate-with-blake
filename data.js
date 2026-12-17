@@ -132,6 +132,10 @@ const SWB = (() => {
     store(CONFIG.pricesKey,saved);applyPrices(saved);return saved;
   }
 
+  /* Player videos live in Supabase Storage under random, unguessable paths. */
+  const videoUrl=path=>`${CONFIG.supabaseUrl}/storage/v1/object/public/player-videos/${path}`;
+  const playerUrl=token=>`https://skatewithblake.com/player.html#t=${token}`;
+
   async function submitRequest(payload){
     // The database saves the request and emails Chris (with a link to open it).
     const id=await api("submit_lesson_request",{payload:{...payload,_email:bookingEmail(payload)}});
@@ -174,5 +178,5 @@ const SWB = (() => {
   }
 
 
-  return {CONFIG,LESSON_TYPES,SESSION_MINUTES,lessonType,TRACKS,LEVELS,TRAVEL_AGES,SKILLS,getSessions,loadSessions,ymd,parseYmd,fmtTime,fmtDay,slotLabel,level,esc,load,store,api,submitRequest,bookingEmail,loadPrices,currentPrices,savePrices};
+  return {CONFIG,LESSON_TYPES,SESSION_MINUTES,lessonType,TRACKS,LEVELS,TRAVEL_AGES,SKILLS,getSessions,loadSessions,ymd,parseYmd,fmtTime,fmtDay,slotLabel,level,esc,load,store,api,submitRequest,bookingEmail,loadPrices,currentPrices,savePrices,videoUrl,playerUrl};
 })();

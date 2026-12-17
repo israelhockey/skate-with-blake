@@ -67,6 +67,13 @@ Chris can change prices anytime on the coach page (**Prices** tab). They're save
 - **Change time:** on any lesson, draft or confirmed. A confirmed lesson that's moved opens new-time texts for everyone.
 - **Payments:** Venmo, Zelle and cash are set in Prices and payment (`board.pay`). Each player's charge can be edited on the Lessons tab (`board.amt`). Confirmation and reminder texts link to `pay.html`, which has the amount, a Venmo button with the amount filled in, and Zelle with a copy button.
 
+## Player profiles
+
+- **Profiles:** a **Players** tab on the coach board. Every booking gets a profile automatically (same name + phone = same player, `link_requests_to_profiles()`). Chris can also add players by hand.
+- **What a profile holds:** notes, videos, goals and 1–5 skill ratings. Each note and video can be shown on or hidden from the player's page.
+- **Videos:** short clips are shrunk on Chris's phone to 720p (canvas + MediaRecorder, H.264 where supported) and then uploaded to the public `player-videos` bucket under random paths. Uploads and deletes need a one-time ticket from `coach_upload_ticket()` / `coach_delete_entry()`, which the storage policies check. Free plan: 1 GB total, 50 MB per file.
+- **Player page:** `player.html#t=<token>` is each player's private page (`player_page()`), with shared notes and videos only. **Send progress** texts that link.
+
 ## Ice times (Northlake Pro Time)
 
 The booking form and coach board use Northlake's real Hockey Pro Time sessions. Every hour, a Supabase cron job (`pg_cron` + `pg_net`) reads the rink's Finnly registration page (activity 31928) and saves the session list in `pro_time`. The site reads it with `get_pro_time()`. Sessions with 0 spots left (6 coaches already booked) show as Full. If Northlake's page ever changes or can't be reached, the last good list stays up and `pro_time.last_error` says why.

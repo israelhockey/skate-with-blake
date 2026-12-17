@@ -399,3 +399,192 @@ end $$;
 revoke all on function public.coach_add_request(text, jsonb) from public;
 grant execute on function public.coach_add_request(text, jsonb) to anon, authenticated;
 select 'ok' as coach_add_request;
+-- ---------- Player profiles, notes and videos ----------
+create table if not exists public.player_profiles (
+  id uuid primary key default gen_random_uuid(),
+  token text not null unique default encode(extensions.gen_random_bytes(16), 'hex'),
+  data jsonb not null default '{}',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create table if not exists public.player_entries (
+  id uuid primary key default gen_random_uuid(),
+  profile_id uuid not null references public.player_profiles(id) on delete cascade,
+  kind text not null check (kind in ('note', 'video')),
+  entry_date date not null default (now() at time zone 'America/Chicago')::date,
+  body text not null default '',
+  video_path text,
+  shared boolean not null default true,
+  created_at timestamptz not null default now()
+);
+create index if not exists player_entries_profile on public.player_entries(profile_id, entry_date desc);
+create table if not exists public.upload_tickets (
+  path text primary key,
+  expires_at timestamptz not null
+);
+alter table public.player_profiles enable row level security;
+alter table public.player_entries enable row level security;
+alter table public.upload_tickets enable row level security;
+revoke all on public.player_profiles, public.player_entries, public.upload_tickets from anon, authenticated;
+
+-- Make a profile for every booking that doesn't have one (same name + phone = same player).
+create or replace function public.link_requests_to_profiles() returns void
+language plpgsql security definer set search_path = public, extensions as $$
+declare r record; mk text; pid uuid;
+begin
+  for r in select lr.public_id, lr.data from public.lesson_requests lr
+           where not exists (select 1 from public.player_profiles p where p.data->'requestIds' ? lr.public_id)
+           order by lr.created_at loop
+    mk := lower(trim(coalesce(r.data#>>'{player,first}','')) || ' ' || trim(coalesce(r.data#>>'{player,last}','')))
+          || '|' || right(regexp_replace(coalesce(r.data#>>'{contact,phone}',''), '\D', '', 'g'), 10);
+    select id into pid from public.player_profiles where data->>'matchKey' = mk limit 1;
+    if pid is not null then
+      update public.player_profiles
+        set data = jsonb_set(data, '{requestIds}', coalesce(data->'requestIds','[]') || to_jsonb(r.public_id)), updated_at = now()
+        where id = pid;
+    else
+      insert into public.player_profiles (data) values (jsonb_build_object(
+        'matchKey', mk, 'requestIds', jsonb_build_array(r.public_id),
+        'first', r.data#>>'{player,first}', 'last', coalesce(r.data#>>'{player,last}',''),
+        'track', r.data->>'track', 'level', r.data#>>'{player,level}', 'age', r.data#>'{player,age}',
+        'position', r.data#>>'{player,position}', 'shoots', r.data#>>'{player,shoots}',
+        'contact', r.data->'contact', 'goals', '[]'::jsonb, 'skills', '{}'::jsonb));
+    end if;
+  end loop;
+end $$;
+
+create or replace function public.coach_players(k text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.coach_key_ok(k) then raise exception 'not allowed'; end if;
+  perform public.link_requests_to_profiles();
+  return jsonb_build_object(
+    'profiles', coalesce((select jsonb_agg(p.data || jsonb_build_object('id', p.id, 'token', p.token, 'createdAt', p.created_at) order by p.created_at) from public.player_profiles p), '[]'),
+    'entries', coalesce((select jsonb_agg(jsonb_build_object('id', e.id, 'profileId', e.profile_id, 'kind', e.kind, 'date', e.entry_date,
+        'body', e.body, 'videoPath', e.video_path, 'shared', e.shared, 'createdAt', e.created_at) order by e.entry_date desc, e.created_at desc)
+      from public.player_entries e), '[]'));
+end $$;
+
+create or replace function public.coach_save_player(k text, profile jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare pid uuid; clean jsonb;
+begin
+  if not public.coach_key_ok(k) then raise exception 'not allowed'; end if;
+  if jsonb_typeof(profile) <> 'object' or octet_length(profile::text) > 20000 then raise exception 'invalid profile'; end if;
+  if coalesce(trim(profile->>'first'), '') = '' then raise exception 'missing name'; end if;
+  clean := profile - 'id' - 'token' - 'createdAt';
+  if profile ? 'id' then
+    update public.player_profiles set data = (data - 'matchKey' - 'requestIds') || (clean - 'matchKey' - 'requestIds')
+        || jsonb_build_object('matchKey', data->'matchKey', 'requestIds', coalesce(data->'requestIds','[]')), updated_at = now()
+      where id = (profile->>'id')::uuid returning id into pid;
+    if pid is null then raise exception 'player not found'; end if;
+  else
+    insert into public.player_profiles (data) values (clean || jsonb_build_object('requestIds', '[]'::jsonb)) returning id into pid;
+  end if;
+  return (select p.data || jsonb_build_object('id', p.id, 'token', p.token, 'createdAt', p.created_at) from public.player_profiles p where p.id = pid);
+end $$;
+
+create or replace function public.coach_delete_player(k text, profile_id uuid) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare paths jsonb;
+begin
+  if not public.coach_key_ok(k) then raise exception 'not allowed'; end if;
+  select coalesce(jsonb_agg(video_path), '[]') into paths from public.player_entries where player_entries.profile_id = coach_delete_player.profile_id and video_path is not null;
+  insert into public.upload_tickets (path, expires_at)
+    select p, now() + interval '15 minutes' from jsonb_array_elements_text(paths) p on conflict (path) do update set expires_at = excluded.expires_at;
+  delete from public.player_profiles where id = coach_delete_player.profile_id;
+  return paths;  -- the board then deletes these video files
+end $$;
+
+create or replace function public.coach_save_entry(k text, entry jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare eid uuid;
+begin
+  if not public.coach_key_ok(k) then raise exception 'not allowed'; end if;
+  if jsonb_typeof(entry) <> 'object' or length(coalesce(entry->>'body','')) > 5000 then raise exception 'invalid entry'; end if;
+  if entry ? 'id' then
+    update public.player_entries set body = coalesce(entry->>'body', body),
+        entry_date = coalesce((entry->>'date')::date, entry_date), shared = coalesce((entry->>'shared')::boolean, shared)
+      where id = (entry->>'id')::uuid returning id into eid;
+  else
+    if coalesce(entry->>'kind','') not in ('note','video') then raise exception 'invalid entry'; end if;
+    if entry->>'kind' = 'video' and coalesce(entry->>'videoPath','') !~ '^v/[0-9a-f]{32}\.(mp4|mov|webm|m4v)$' then raise exception 'invalid video'; end if;
+    insert into public.player_entries (profile_id, kind, entry_date, body, video_path, shared)
+      values ((entry->>'profileId')::uuid, entry->>'kind',
+              coalesce((entry->>'date')::date, (now() at time zone 'America/Chicago')::date),
+              coalesce(entry->>'body',''), nullif(entry->>'videoPath',''), coalesce((entry->>'shared')::boolean, true))
+      returning id into eid;
+  end if;
+  return (select jsonb_build_object('id', e.id, 'profileId', e.profile_id, 'kind', e.kind, 'date', e.entry_date, 'body', e.body,
+            'videoPath', e.video_path, 'shared', e.shared, 'createdAt', e.created_at) from public.player_entries e where e.id = eid);
+end $$;
+
+create or replace function public.coach_delete_entry(k text, entry_id uuid) returns text
+language plpgsql security definer set search_path = public as $$
+declare vp text;
+begin
+  if not public.coach_key_ok(k) then raise exception 'not allowed'; end if;
+  delete from public.player_entries where id = entry_id returning video_path into vp;
+  if vp is not null then
+    insert into public.upload_tickets (path, expires_at) values (vp, now() + interval '15 minutes')
+      on conflict (path) do update set expires_at = excluded.expires_at;
+  end if;
+  return vp;  -- the board then deletes the video file
+end $$;
+
+-- A one-time upload slot for a video (valid 30 minutes).
+create or replace function public.coach_upload_ticket(k text, ext text) returns text
+language plpgsql security definer set search_path = public, extensions as $$
+declare p text;
+begin
+  if not public.coach_key_ok(k) then raise exception 'not allowed'; end if;
+  if ext not in ('mp4','mov','webm','m4v') then raise exception 'invalid file type'; end if;
+  delete from public.upload_tickets where expires_at < now();
+  p := 'v/' || encode(extensions.gen_random_bytes(16), 'hex') || '.' || ext;
+  insert into public.upload_tickets (path, expires_at) values (p, now() + interval '30 minutes');
+  return p;
+end $$;
+
+-- Used by the storage rules below: is this file path allowed right now?
+create or replace function public.upload_ticket_ok(p text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.upload_tickets where path = p and expires_at > now());
+$$;
+
+-- Public: a player's progress page (only notes and videos Chris shared).
+create or replace function public.player_page(t text) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(
+    'first', p.data->>'first', 'last', p.data->>'last', 'track', p.data->>'track', 'level', p.data->>'level',
+    'position', p.data->>'position', 'goals', coalesce(p.data->'goals','[]'), 'skills', coalesce(p.data->'skills','{}'),
+    'entries', coalesce((select jsonb_agg(jsonb_build_object('kind', e.kind, 'date', e.entry_date, 'body', e.body, 'videoPath', e.video_path)
+                         order by e.entry_date desc, e.created_at desc)
+                         from public.player_entries e where e.profile_id = p.id and e.shared), '[]'))
+  from public.player_profiles p where p.token = t and length(t) >= 32;
+$$;
+
+revoke all on function public.link_requests_to_profiles() from public, anon, authenticated;
+revoke all on function public.coach_players(text), public.coach_save_player(text, jsonb), public.coach_delete_player(text, uuid),
+  public.coach_save_entry(text, jsonb), public.coach_delete_entry(text, uuid), public.coach_upload_ticket(text, text),
+  public.upload_ticket_ok(text), public.player_page(text) from public;
+grant execute on function public.coach_players(text), public.coach_save_player(text, jsonb), public.coach_delete_player(text, uuid),
+  public.coach_save_entry(text, jsonb), public.coach_delete_entry(text, uuid), public.coach_upload_ticket(text, text),
+  public.upload_ticket_ok(text), public.player_page(text) to anon, authenticated;
+
+-- Video files: public bucket (files are only reachable by their random path),
+-- uploads and deletes only through a ticket from the coach board. 50 MB max.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('player-videos', 'player-videos', true, 52428800, array['video/mp4','video/quicktime','video/webm','video/x-m4v'])
+on conflict (id) do update set public = true, file_size_limit = 52428800, allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "swb videos upload" on storage.objects;
+drop policy if exists "swb videos read ticket" on storage.objects;
+drop policy if exists "swb videos delete" on storage.objects;
+create policy "swb videos upload" on storage.objects for insert to anon
+  with check (bucket_id = 'player-videos' and public.upload_ticket_ok(name));
+create policy "swb videos read ticket" on storage.objects for select to anon
+  using (bucket_id = 'player-videos' and public.upload_ticket_ok(name));
+create policy "swb videos delete" on storage.objects for delete to anon
+  using (bucket_id = 'player-videos' and public.upload_ticket_ok(name));
+
+select 'ok' as players_setup;
