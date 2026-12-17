@@ -536,7 +536,7 @@ dialog::backdrop{background:rgba(13,27,61,.55)}
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="data.js"></script>
+<script src="data.js?v=20261217a"></script>
 <script>
 const {CONFIG,LEVELS,SKILLS,TRACKS,fmtTime,fmtDay,slotLabel,esc,ymd,parseYmd}=SWB;
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
@@ -1230,6 +1230,6 @@ Promise.all([loadLive(),sessionsReady]).then(([ok])=>{if(!ok)return;render();rou
 SWB.loadPrices().then(changed=>{if(changed){renderPriceForm();render()}});
 
 </script>
-<script src="players.js"></script>
+<script src="players.js?v=20261217a"></script>
 </body>
 </html>

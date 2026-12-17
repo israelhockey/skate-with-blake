@@ -67,6 +67,10 @@ Chris can change prices anytime on the coach page (**Prices** tab). They're save
 - **Change time:** on any lesson, draft or confirmed. A confirmed lesson that's moved opens new-time texts for everyone.
 - **Payments:** Venmo, Zelle and cash are set in Prices and payment (`board.pay`). Each player's charge can be edited on the Lessons tab (`board.amt`). Confirmation and reminder texts link to `pay.html`, which has the amount, a Venmo button with the amount filled in, and Zelle with a copy button.
 
+## Updating the site
+
+When `data.js` or `players.js` changes, bump the `?v=` tag on their `<script>` lines in the HTML files. GitHub Pages caches files for about 10 minutes, and a new page with an old `data.js` breaks.
+
 ## Player profiles
 
 - **Profiles:** a **Players** tab on the coach board. Every booking gets a profile automatically (same name + phone = same player, `link_requests_to_profiles()`). Chris can also add players by hand.
